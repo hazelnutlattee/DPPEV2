@@ -1,0 +1,6 @@
+@import "tailwindcss";
+
+@import "./variables.css";
+@import "./light.css";
+@import "./dark.css";
+@import "./apps.css";
