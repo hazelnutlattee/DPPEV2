@@ -86,5 +86,5 @@ export function getCurrentUser() {
 
 // Logout current user
 export function logoutUser() {
-    localStorage.removeItem(CURRENT_USER_KEY);
+    localStorage.removeItem('dppe_user');
 }
