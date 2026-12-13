@@ -4,6 +4,7 @@ import Register from './pages/Register';
 import AboutHelp from './pages/AboutHelp';
 import ScenarioDetail from './pages/Scenario-details';
 import Apps from './pages/apps';
+import PermissionWorkbench from './pages/permission-workbench';
 
 function App() {
     const path = window.location.pathname;
@@ -26,6 +27,10 @@ function App() {
 
     if (path === '/apps') {
         return <Apps />;
+    }
+
+    if (path === '/permission-workbench') {
+        return <PermissionWorkbench />;
     }
 
     return <Home />;
