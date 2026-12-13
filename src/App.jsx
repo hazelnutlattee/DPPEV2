@@ -3,6 +3,7 @@ import Login from './pages/Login';
 import Register from './pages/Register';
 import AboutHelp from './pages/AboutHelp';
 import ScenarioDetail from './pages/Scenario-details';
+import Apps from './pages/apps';
 
 function App() {
     const path = window.location.pathname;
@@ -21,6 +22,10 @@ function App() {
     if (path.startsWith('/scenario-details/')) {
         const id = path.split('/')[2];
         return <ScenarioDetail id={id} />;
+    }
+
+    if (path === '/apps') {
+        return <Apps />;
     }
 
     return <Home />;
