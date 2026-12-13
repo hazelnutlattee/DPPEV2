@@ -2020,7 +2020,7 @@
 .dsd-unknown h1 { color: #ef4444; }
 .dsd-image { color: var(--dppe-blue); background: rgba(50, 105, 232, 0.08); }
 .dsd-grid .dppe-info-box h3 { display: flex; align-items: center; gap: 8px; }
-
+.dsd-need { display: inline-flex; align-items: center; gap: 4px; margin-right: 8px; }
 @media (max-width: 700px) {
     .dsd-grid { grid-template-columns: 1fr; }
 }
