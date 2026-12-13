@@ -1,5 +1,6 @@
 
 import { useEffect, useState } from "react";
+import { scenarios } from '../data/scenarios';
 
 /* DEFAULT APP SCENARIO */
 const DEFAULT_SCENARIO = {
@@ -57,9 +58,25 @@ function storeReviews(reviews) {
   }
 }
 
-export default function PermissionWorkbench({
-  scenario = DEFAULT_SCENARIO,
-}) {
+export default function PermissionWorkbench({ id }) {
+  const selectedApp = scenarios.find(
+    (app) => app.id === Number(id)
+  );
+
+  const scenario = selectedApp
+    ? {
+        appName: selectedApp.name,
+        description: selectedApp.description,
+        permissions: selectedApp.requested.map((request) => ({
+          id: request.permission.toLowerCase(),
+          label: request.permission,
+          ask: request.purpose,
+          expected: request.recommended ? "allow" : "deny",
+          reason: request.rationale,
+        })),
+      }
+    : DEFAULT_SCENARIO;
+
   const { appName, description, permissions } = scenario;
 
   /* HEADER STATES */
@@ -182,7 +199,7 @@ export default function PermissionWorkbench({
 
     setResult(evaluate());
   }
-
+  
   /* SAVE REVIEW */
   function handleSave() {
     if (!validate()) return;
@@ -208,13 +225,15 @@ export default function PermissionWorkbench({
       })),
     };
 
-    const next = [review, ...reviews];
+    const next = [review, ...loadReviews()];
 
-    setReviews(next);
     storeReviews(next);
-    setResult(outcome);
-    setNotice("Review saved. You can find it under My Reviews.");
+    setReviews(next);
+
+    // Redirect to My Reviews after saving
+    window.location.href = "/my-reviews";
   }
+
 
   /* RESET */
   function handleReset() {
@@ -1001,110 +1020,10 @@ export default function PermissionWorkbench({
             >
               Reset
             </button>
-          </div>
-
-          {/* MY REVIEWS */}
-          <h2 className="pw-section-title">My Reviews</h2>
-
-          {reviews.length === 0 ? (
-            <div className="pw-card pw-empty">
-              No saved reviews yet. Complete all four choices, then press Save Review.
-            </div>
-          ) : (
-            reviews.map((r) => (
-              <section className="pw-card" key={r.id}>
-
-                <div className="pw-perm-head">
-                  <h3>{r.appName}</h3>
-
-                  <span className={
-                    "pw-chip " +
-                    (r.score === r.total ? "pw-chip-ok" : "pw-chip-warn")
-                  }>
-                    {r.score} / {r.total}
-                  </span>
-                </div>
-
-                <ul className="pw-review-list">
-                  {r.choices.map((c) => (
-                    <li key={c.label}>
-                      <span>{c.label}</span>
-
-                      <span className={
-                        c.choice === "allow"
-                          ? "pw-text-ok"
-                          : "pw-text-deny"
-                      }>
-                        {c.choice === "allow" ? "Allow" : "Deny"}
-                      </span>
-                    </li>
-                  ))}
-                </ul>
-
-                <div className="pw-review-foot">
-                  <small>Saved: {r.savedAt}</small>
-
-                  <button
-                    type="button"
-                    className="pw-btn pw-danger"
-                    onClick={() => setPendingDelete(r)}
-                  >
-                    Delete
-                  </button>
-                </div>
-
-              </section>
-            ))
-          )}
-
+          </div>     
         </main>
-
-        {/* DELETE CONFIRMATION */}
-        {pendingDelete && (
-          <div
-            className="pw-overlay"
-            onClick={() => setPendingDelete(null)}
-          >
-            <div
-              className="pw-modal"
-              role="dialog"
-              aria-modal="true"
-              aria-labelledby="pw-delete-title"
-              onClick={(e) => e.stopPropagation()}
-            >
-              <h3 id="pw-delete-title">
-                Delete this review?
-              </h3>
-
-              <p>
-                Your review of{" "}
-                <strong>{pendingDelete.appName}</strong> saved on{" "}
-                {pendingDelete.savedAt} will be removed. This cannot be undone.
-              </p>
-
-              <div className="pw-modal-actions">
-                <button
-                  type="button"
-                  className="pw-btn pw-ghost"
-                  autoFocus
-                  onClick={() => setPendingDelete(null)}
-                >
-                  Cancel
-                </button>
-
-                <button
-                  type="button"
-                  className="pw-btn pw-danger-solid"
-                  onClick={confirmDelete}
-                >
-                  Delete review
-                </button>
-              </div>
-            </div>
-          </div>
-        )}
-
-        {/* FOOTER */}
+       
+    {/* FOOTER */}
       <footer className="dppe-footer">
           <div className="dppe-footer-inner">
 
