@@ -2,6 +2,7 @@ import Home from './pages/home';
 import Login from './pages/Login';
 import Register from './pages/Register';
 import AboutHelp from './pages/AboutHelp';
+import Apps from './pages/apps';
 
 function App() {
     const path = window.location.pathname;
@@ -16,6 +17,10 @@ function App() {
 
     if (path === '/about') {
         return <AboutHelp />;
+    }
+
+    if (path === '/apps') {
+        return <Apps />;
     }
 
     return <Home />;
