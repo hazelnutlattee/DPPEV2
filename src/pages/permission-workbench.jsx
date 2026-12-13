@@ -750,7 +750,7 @@ export default function PermissionWorkbench({
               justify-content: center;
               gap: 8px;
               padding: 12px 22px;
-              background: #2563eb;
+              background: #60A5FA;
               color: #ffffff !important;
               border: 1px solid #2563eb;
               border-radius: 10px;
