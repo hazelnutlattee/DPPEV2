@@ -12,6 +12,15 @@ import MyReviews from './pages/my-reviews';
 function App() {
     const path = window.location.pathname;
 
+    // Check current login status
+    let user = null;
+
+    try {
+        user = JSON.parse(localStorage.getItem('dppe_user'));
+    } catch {
+        user = null;
+    }
+
     if (path === '/login') {
         return <Login />;
     }
@@ -33,17 +42,22 @@ function App() {
         return <Apps />;
     }
 
+    // Protect Permission Workbench
     if (path === '/permission-workbench') {
-    const params = new URLSearchParams(window.location.search);
-    const id = params.get('id');
+        if (!user || !user.email) {
+            window.location.replace('/login');
+            return null;
+        }
 
-    return <PermissionWorkbench id={id} />;
+        const params = new URLSearchParams(window.location.search);
+        const id = params.get('id');
+
+        return <PermissionWorkbench id={id} />;
     }
 
     if (path === '/my-reviews') {
-    return <MyReviews />;
+        return <MyReviews />;
     }
-    
 
     if (path === '/dashboard') {
         return <Dashboard />;

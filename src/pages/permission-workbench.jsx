@@ -1,9 +1,12 @@
+
 import { useEffect, useState } from "react";
 import { scenarios } from '../data/scenarios';
 import '../workbenchPermission.css';
 
 /* DEFAULT APP SCENARIO */
 const STORAGE_KEY = 'pw_current_review';
+const ACTIVITY_KEY = 'dppe_activities';
+const PERMISSIONS_KEY = 'dppe_permission_decisions';
 
 function loadReviews() {
   try {
@@ -22,30 +25,96 @@ function storeReviews(reviews) {
   }
 }
 
+/* RECORD RECENT ACTIVITY */
+function recordActivity(activity) {
+  try {
+    const activities = JSON.parse(
+      localStorage.getItem(ACTIVITY_KEY) || '[]'
+    );
+
+    if (!Array.isArray(activities)) {
+      throw new Error('Invalid activity data');
+    }
+
+    activities.push({
+      id: Date.now() + Math.random(),
+      timestamp: new Date().toISOString(),
+      ...activity,
+    });
+
+    localStorage.setItem(
+      ACTIVITY_KEY,
+      JSON.stringify(activities)
+    );
+  } catch (error) {
+    console.error('Unable to record activity:', error);
+  }
+}
+
+/* SAVE LATEST PERMISSION DECISION */
+function savePermissionDecision(decision) {
+  try {
+    const allDecisions = JSON.parse(
+      localStorage.getItem(PERMISSIONS_KEY) || '[]'
+    );
+
+    if (!Array.isArray(allDecisions)) {
+      throw new Error('Invalid permission data');
+    }
+
+    const existingIndex = allDecisions.findIndex(
+      (item) =>
+        item.userEmail?.toLowerCase() === decision.userEmail &&
+        String(item.appId) === String(decision.appId) &&
+        item.permissionId === decision.permissionId
+    );
+
+    if (existingIndex !== -1) {
+      allDecisions[existingIndex] = {
+        ...allDecisions[existingIndex],
+        ...decision,
+        updatedAt: new Date().toISOString(),
+      };
+    } else {
+      allDecisions.push({
+        ...decision,
+        updatedAt: new Date().toISOString(),
+      });
+    }
+
+    localStorage.setItem(
+      PERMISSIONS_KEY,
+      JSON.stringify(allDecisions)
+    );
+  } catch (error) {
+    console.error('Unable to save permission decision:', error);
+  }
+}
+
 export default function PermissionWorkbench({ id }) {
   const selectedApp = scenarios.find(
-  (app) => String(app.id) === String(id)
-);
+    (app) => String(app.id) === String(id)
+  );
 
-console.log("Selected App:", selectedApp);
+  console.log("Selected App:", selectedApp);
 
-    const scenario = selectedApp
-      ? {
-          appName: selectedApp.name,
-          description: selectedApp.description,
-          permissions: selectedApp.requested.map((request) => ({
-            id: request.permission.toLowerCase(),
-            label: request.permission,
-            ask: request.purpose,
-            expected: request.recommended ? "allow" : "deny",
-            reason: request.rationale,
-          })),
-        }
-      : null;
+  const scenario = selectedApp
+    ? {
+        appName: selectedApp.name,
+        description: selectedApp.description,
+        permissions: selectedApp.requested.map((request) => ({
+          id: request.permission.toLowerCase(),
+          label: request.permission,
+          ask: request.purpose,
+          expected: request.recommended ? "allow" : "deny",
+          reason: request.rationale,
+        })),
+      }
+    : null;
 
-    const appName = scenario?.appName || "";
-    const description = scenario?.description || "";
-    const permissions = scenario?.permissions || [];
+  const appName = scenario?.appName || "";
+  const description = scenario?.description || "";
+  const permissions = scenario?.permissions || [];
 
   /* HEADER STATES */
   const [user, setUser] = useState(null);
@@ -111,10 +180,42 @@ console.log("Selected App:", selectedApp);
 
   /* CHOOSE ALLOW OR DENY */
   function choose(id, value) {
+    const previousValue = choices[id];
+
     setChoices((prev) => ({
       ...prev,
       [id]: value,
     }));
+
+    // Record only when the decision is new or changed
+    if (user?.email && selectedApp && previousValue !== value) {
+      const userEmail = user.email.toLowerCase();
+
+      const permission = permissions.find(
+        (item) => item.id === id
+      );
+
+      // Save the latest permission decision for the overview
+      savePermissionDecision({
+        userEmail,
+        appId: selectedApp.id,
+        appName,
+        permissionId: id,
+        permission: permission?.label || id,
+        choice: value,
+      });
+
+      // Record the action in Recent Activity
+      recordActivity({
+        userEmail,
+        type: 'permission',
+        action: 'Changed Permission',
+        appId: selectedApp.id,
+        appName,
+        permission: permission?.label || id,
+        choice: value,
+      });
+    }
 
     setResult(null);
     setError("");
@@ -167,15 +268,34 @@ console.log("Selected App:", selectedApp);
 
     setResult(evaluate());
   }
-  
+
   /* SAVE REVIEW */
- function handleSave() {
+  function handleSave() {
+    // Check whether user is logged in
+    let savedUser = null;
+
+    try {
+      savedUser = JSON.parse(
+        localStorage.getItem("dppe_user") || "null"
+      );
+    } catch {
+      savedUser = null;
+    }
+
+    if (!savedUser || !savedUser.email) {
+      window.location.href = "/login";
+      return;
+    }
+
     if (!validate()) return;
 
     const outcome = evaluate();
 
+    const userEmail = savedUser.email.toLowerCase();
+
     const review = {
       id: Date.now(),
+      userEmail,
       appName,
       savedAt: new Date().toLocaleString("en-MY", {
         day: "2-digit",
@@ -199,6 +319,10 @@ console.log("Selected App:", selectedApp);
         localStorage.getItem("pw_reviews") || "[]"
       );
 
+      if (!Array.isArray(history)) {
+        throw new Error('Invalid review history');
+      }
+
       const updatedHistory = [review, ...history];
 
       localStorage.setItem(
@@ -206,28 +330,40 @@ console.log("Selected App:", selectedApp);
         JSON.stringify(updatedHistory)
       );
 
+      // Record review submission in Recent Activity
+      recordActivity({
+        userEmail,
+        type: 'review',
+        action: 'Submitted Review',
+        appId: selectedApp?.id,
+        appName,
+        score: outcome.score,
+        total: outcome.total,
+      });
+
       // Keep only the latest review for My Reviews
       localStorage.setItem(
         "pw_current_review",
         JSON.stringify([review])
       );
 
-      const savedUser = JSON.parse(localStorage.getItem("dppe_user") || "null");
-
-      if (savedUser) {
-          const userKey = savedUser.email;
-          localStorage.setItem(`reviewed_${userKey}_${selectedApp.id}`, "yes");
+      // Mark app as reviewed by this user
+      if (selectedApp) {
+        localStorage.setItem(
+          `reviewed_${userEmail}_${selectedApp.id}`,
+          "yes"
+        );
       }
 
       setReviews([review]);
 
       // Redirect to My Reviews after saving
       window.location.href = "/my-reviews";
+
     } catch (error) {
       setError("Unable to save your review. Please try again.");
     }
-}
-
+  }
 
   /* RESET */
   function handleReset() {
@@ -251,7 +387,7 @@ console.log("Selected App:", selectedApp);
 
   return (
     <>
-    {/* NAVIGATION */}
+      {/* NAVIGATION */}
       <header className="dppe-navbar sticky top-0 z-50">
         <div className="dppe-nav-inner">
 
@@ -483,80 +619,80 @@ console.log("Selected App:", selectedApp);
             >
               Reset
             </button>
-          </div>     
+          </div>
         </main>
-       
-    {/* FOOTER */}
-      <footer className="dppe-footer">
+
+        {/* FOOTER */}
+        <footer className="dppe-footer">
           <div className="dppe-footer-inner">
 
-              {/* BRAND & DESCRIPTION */}
-              <div className="dppe-footer-brand">
-                  <a href="/" className="dppe-brand">
-                      <span className="dppe-brand-icon">◈</span>
-                      <span>
-                          DPPE
-                          <small>Digital Privacy Explorer</small>
-                      </span>
-                  </a>
+            {/* BRAND & DESCRIPTION */}
+            <div className="dppe-footer-brand">
+              <a href="/" className="dppe-brand">
+                <span className="dppe-brand-icon">◈</span>
+                <span>
+                  DPPE
+                  <small>Digital Privacy Explorer</small>
+                </span>
+              </a>
 
-                  <p>
-                      A transparency platform that explains the permission
-                      requests behind everyday mobile apps — what each
-                      one allows, and how risky it really is.
-                  </p>
+              <p>
+                A transparency platform that explains the permission
+                requests behind everyday mobile apps — what each
+                one allows, and how risky it really is.
+              </p>
+            </div>
+
+            {/* EXPLORE */}
+            <div className="dppe-footer-links">
+              <strong>EXPLORE</strong>
+              <a href="/">Home</a>
+              <a href="/apps">Scenario directory</a>
+              <a href="/my-reviews">My reviews</a>
+            </div>
+
+            {/* LEARN */}
+            <div className="dppe-footer-links">
+              <strong>LEARN</strong>
+              <a href="/about">About the project</a>
+              <a href="/about#permission-guide">Permission guide</a>
+              <a href="/about#faq">FAQs</a>
+            </div>
+
+            {/* RISK LEVELS */}
+            <div className="dppe-footer-risk-levels">
+              <strong>RISK LEVELS</strong>
+
+              <div className="dppe-risk-item">
+                <span className="dot dot-low"></span>
+                Low — minimal exposure
               </div>
 
-              {/* EXPLORE */}
-              <div className="dppe-footer-links">
-                  <strong>EXPLORE</strong>
-                  <a href="/">Home</a>
-                  <a href="/apps">Scenario directory</a>
-                  <a href="/my-reviews">My reviews</a>
+              <div className="dppe-risk-item">
+                <span className="dot dot-moderate"></span>
+                Moderate — worth reviewing
               </div>
 
-              {/* LEARN */}
-              <div className="dppe-footer-links">
-                  <strong>LEARN</strong>
-                  <a href="/about">About the project</a>
-                  <a href="/about#permission-guide">Permission guide</a>
-                  <a href="/about#faq">FAQs</a>
+              <div className="dppe-risk-item">
+                <span className="dot dot-elevated"></span>
+                Elevated — limited access
               </div>
 
-              {/* RISK LEVELS */}
-              <div className="dppe-footer-risk-levels">
-                  <strong>RISK LEVELS</strong>
-
-                  <div className="dppe-risk-item">
-                      <span className="dot dot-low"></span>
-                      Low — minimal exposure
-                  </div>
-
-                  <div className="dppe-risk-item">
-                      <span className="dot dot-moderate"></span>
-                      Moderate — worth reviewing
-                  </div>
-
-                  <div className="dppe-risk-item">
-                      <span className="dot dot-elevated"></span>
-                      Elevated — limited access
-                  </div>
-
-                  <div className="dppe-risk-item">
-                      <span className="dot dot-high"></span>
-                      High — broad personal access
-                  </div>
+              <div className="dppe-risk-item">
+                <span className="dot dot-high"></span>
+                High — broad personal access
               </div>
+            </div>
 
           </div>
 
           {/* FOOTER BOTTOM */}
           <div className="dppe-footer-bottom">
-              <span>
-                  © {new Date().getFullYear()} DPPE · Digital Privacy Explorer.
-              </span>
+            <span>
+              © {new Date().getFullYear()} DPPE · Digital Privacy Explorer.
+            </span>
           </div>
-      </footer>
+        </footer>
 
       </div>
     </>

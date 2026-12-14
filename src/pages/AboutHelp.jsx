@@ -91,6 +91,35 @@ export default function About() {
 
         setTheme(savedTheme);
         document.documentElement.setAttribute('data-theme', savedTheme);
+
+        // Scroll to the requested section after the page loads
+        const scrollToSection = () => {
+            const sectionId = decodeURIComponent(
+                window.location.hash.substring(1)
+            );
+
+            if (sectionId) {
+                const targetSection = document.getElementById(sectionId);
+
+                if (targetSection) {
+                    targetSection.scrollIntoView({
+                        behavior: 'smooth',
+                        block: 'start'
+                    });
+                }
+            }
+        };
+
+        // Wait until the page content is rendered
+        const scrollTimer = setTimeout(scrollToSection, 150);
+
+        // Also handle changes to the URL hash
+        window.addEventListener('hashchange', scrollToSection);
+
+        return () => {
+            clearTimeout(scrollTimer);
+            window.removeEventListener('hashchange', scrollToSection);
+        };
     }, []);
 
     // Toggle FAQ answer
@@ -283,7 +312,6 @@ export default function About() {
                         </div>
 
                     </section>
-
 
                     {/* TECHNOLOGY CREDITS */}
                     <section

@@ -26,6 +26,7 @@ export default function Home() {
     const [user, setUser] = useState(null);
     const [showNotice, setShowNotice] = useState(false);
     const [theme, setTheme] = useState('light');
+    const [reviewCount, setReviewCount] = useState(0);
 
     useEffect(() => {
         // Set page title
@@ -46,6 +47,28 @@ export default function Home() {
         } else {
             setUser(null);
             setShowNotice(true);
+        }
+
+        // Load reviews submitted by the current user
+        if (savedUser) {
+            try {
+                const parsedUser = JSON.parse(savedUser);
+                const allReviews = JSON.parse(
+                    localStorage.getItem('pw_reviews') || '[]'
+                );
+
+                const userReviews = allReviews.filter(
+                    (review) =>
+                        review.userEmail?.toLowerCase() ===
+                        parsedUser.email?.toLowerCase()
+                );
+
+                setReviewCount(userReviews.length);
+            } catch {
+                setReviewCount(0);
+            }
+        } else {
+            setReviewCount(0);
         }
 
         // Load saved theme
@@ -214,12 +237,12 @@ export default function Home() {
                     <section className="dppe-stats-box">
                         <div className="dppe-stats-box-inner">
                             <div className="dppe-stat-card">
-                                <strong>0</strong>
+                                <strong>{reviewCount}</strong>
                                 <span>Reviews Submitted</span>
                             </div>
                         </div>
-                    </section>
-
+                    </section>                   
+                    
                     {/* ABOUT THE EXPLORER */}
                     <section className="dppe-section dppe-about" id="about">
                         <div className="dppe-section-inner dppe-about-grid">
@@ -351,7 +374,7 @@ export default function Home() {
                                         Open the scenario directory <span>→</span>
                                     </a>
 
-                                    <a href="/about" className="dppe-cta-btn-outline">
+                                    <a href="/about#permission-guide" className="dppe-cta-btn-outline">
                                         Learn how permissions work
                                     </a>
 

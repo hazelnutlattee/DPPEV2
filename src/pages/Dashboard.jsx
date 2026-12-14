@@ -2,7 +2,6 @@
 import { useEffect, useState } from 'react';
 import { logoutUser } from '../utils/auth';
 
-const REVIEWS_KEY = 'dppe_reviews';
 const HISTORY_KEY = 'pw_reviews';
 const ACTIVITY_KEY = 'dppe_activities';
 const PERMISSIONS_KEY = 'dppe_permission_decisions';
@@ -40,53 +39,75 @@ export default function Dashboard() {
 
         try {
             const currentUser = JSON.parse(savedUser);
+
+            if (!currentUser || !currentUser.email) {
+                window.location.href = '/login';
+                return;
+            }
+
             setUser(currentUser);
 
-            const email = currentUser.email?.toLowerCase();
+            const email = currentUser.email.toLowerCase();
 
-            // Get user reviews
+            // GET USER REVIEWS
             const allReviews = JSON.parse(
-                localStorage.getItem(REVIEWS_KEY) || '[]'
+                localStorage.getItem(HISTORY_KEY) || '[]'
             );
 
-            const userReviews = allReviews.filter(
-                (review) =>
-                    review.userEmail?.toLowerCase() === email
-            );
+            const userReviews = Array.isArray(allReviews)
+                ? allReviews.filter(
+                    (review) =>
+                        review.userEmail?.toLowerCase() === email
+                )
+                : [];
 
-            // Get explored scenarios
+            // GET USER ACTIVITIES
             const allActivities = JSON.parse(
                 localStorage.getItem(ACTIVITY_KEY) || '[]'
             );
 
-            const userActivities = allActivities.filter(
-                (activity) =>
-                    activity.userEmail?.toLowerCase() === email
-            );
+            const userActivities = Array.isArray(allActivities)
+                ? allActivities.filter(
+                    (activity) =>
+                        activity.userEmail?.toLowerCase() === email
+                )
+                : [];
 
+            // COUNT UNIQUE EXPLORED SCENARIOS
             const exploredScenarios = new Set(
                 userActivities
-                    .filter((activity) => activity.type === 'scenario')
-                    .map((activity) => activity.appName)
+                    .filter(
+                        (activity) =>
+                            activity.type === 'scenario' &&
+                            activity.appId !== undefined
+                    )
+                    .map((activity) => String(activity.appId))
             ).size;
 
-            // Get permission decisions
+            // GET USER PERMISSION DECISIONS
             const allPermissions = JSON.parse(
                 localStorage.getItem(PERMISSIONS_KEY) || '[]'
             );
 
-            const userPermissions = allPermissions.filter(
-                (permission) =>
-                    permission.userEmail?.toLowerCase() === email
-            );
+            const userPermissions = Array.isArray(allPermissions)
+                ? allPermissions.filter(
+                    (permission) =>
+                        permission.userEmail?.toLowerCase() === email
+                )
+                : [];
 
+            // COUNT UNIQUE PERMISSIONS
             const permissionCount = userPermissions.length;
 
-            // Calculate learning progress
+            // CALCULATE LEARNING PROGRESS
             const progress = Math.min(
                 100,
                 Math.round(
-                    ((exploredScenarios + userReviews.length + permissionCount) / 17) * 100
+                    (
+                        (exploredScenarios +
+                            userReviews.length +
+                            permissionCount) / 17
+                    ) * 100
                 )
             );
 
@@ -97,24 +118,26 @@ export default function Dashboard() {
                 progress,
             });
 
-            setActivities(userActivities.slice(-5).reverse());
+            // LATEST 5 ACTIVITIES FIRST
+            const latestActivities = [...userActivities]
+                .sort(
+                    (a, b) =>
+                        new Date(b.timestamp || 0) -
+                        new Date(a.timestamp || 0)
+                )
+                .slice(0, 5);
 
-            // Load latest 10 Permission Workbench reviews
-            const savedHistory = JSON.parse(
-                localStorage.getItem(HISTORY_KEY) || '[]'
-            );
+            setActivities(latestActivities);
 
-            const limitedHistory = Array.isArray(savedHistory)
-                ? savedHistory.slice(-10)
-                : [];
+            // LATEST 10 REVIEWS FIRST
+            const latestReviews = [...userReviews]
+                .sort(
+                    (a, b) =>
+                        Number(b.id || 0) - Number(a.id || 0)
+                )
+                .slice(0, 10);
 
-            localStorage.setItem(
-                HISTORY_KEY,
-                JSON.stringify(limitedHistory)
-            );
-
-            // Latest review appears first
-            setReviewHistory([...limitedHistory].reverse());
+            setReviewHistory(latestReviews);
 
         } catch (error) {
             console.error('Unable to load dashboard data:', error);
@@ -124,6 +147,23 @@ export default function Dashboard() {
     if (!user) {
         return null;
     }
+
+    // FORMAT ACTIVITY DATE AND TIME
+    const formatActivityDate = (timestamp) => {
+        if (!timestamp) return '';
+
+        const date = new Date(timestamp);
+
+        if (Number.isNaN(date.getTime())) return '';
+
+        return date.toLocaleString('en-MY', {
+            day: '2-digit',
+            month: 'short',
+            year: 'numeric',
+            hour: '2-digit',
+            minute: '2-digit',
+        });
+    };
 
     const statCards = [
         {
@@ -509,30 +549,39 @@ export default function Dashboard() {
                         <div className="mt-5 space-y-3">
 
                             {activities.map((activity, index) => (
+
                                 <div
                                     key={activity.id || index}
                                     className="flex items-center justify-between gap-3 rounded-xl bg-slate-50 p-4"
                                 >
 
-                                    <div>
+                                    <div className="min-w-0">
+
                                         <p className="font-semibold text-sm">
-                                            {activity.type === 'scenario'
-                                                ? 'Explored Scenario'
-                                                : activity.type === 'review'
-                                                    ? 'Submitted Review'
-                                                    : 'Permission Decision'}
+                                            {activity.action ||
+                                                (activity.type === 'scenario'
+                                                    ? 'Viewed Scenario'
+                                                    : activity.type === 'review'
+                                                        ? 'Submitted Review'
+                                                        : 'Changed Permission')}
                                         </p>
 
                                         <p className="mt-1 text-sm text-slate-500">
-                                            {activity.appName}
+                                            {activity.permission
+                                                ? `${activity.appName} — ${activity.permission}: ${activity.choice}`
+                                                : activity.score !== undefined
+                                                    ? `${activity.appName} — Score: ${activity.score}/${activity.total}`
+                                                    : activity.appName}
                                         </p>
+
                                     </div>
 
-                                    <span className="text-xs text-slate-400">
-                                        {activity.date || ''}
+                                    <span className="shrink-0 text-right text-xs text-slate-400">
+                                        {formatActivityDate(activity.timestamp)}
                                     </span>
 
                                 </div>
+
                             ))}
 
                         </div>

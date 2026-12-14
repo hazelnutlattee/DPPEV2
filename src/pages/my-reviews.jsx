@@ -2,20 +2,32 @@
 import { useEffect, useState } from 'react';
 import '../myReview.css';
 
-const STORAGE_KEY = 'pw_current_review';
+const STORAGE_KEY = 'pw_reviews';
 
-function loadReviews() {
+function loadReviews(userEmail) {
     try {
         const raw = localStorage.getItem(STORAGE_KEY);
         const parsed = raw ? JSON.parse(raw) : [];
-        return Array.isArray(parsed) ? parsed.slice(0, 1) : [];
+
+        if (!Array.isArray(parsed) || !userEmail) {
+            return [];
+        }
+
+        return parsed.filter(
+            (review) =>
+                review.userEmail?.toLowerCase() === userEmail.toLowerCase()
+        );
     } catch {
         return [];
     }
 }
 
 function storeReviews(reviews) {
-    localStorage.setItem(STORAGE_KEY, JSON.stringify(reviews));
+    try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(reviews));
+    } catch {
+        console.log('Unable to save reviews.');
+    }
 }
 
 export default function MyReviews() {
@@ -33,8 +45,6 @@ export default function MyReviews() {
     useEffect(() => {
         document.title = 'My Reviews - DPPE';
 
-        setReviews(loadReviews());
-
         const savedUser = localStorage.getItem('dppe_user');
 
         if (savedUser) {
@@ -43,19 +53,23 @@ export default function MyReviews() {
 
                 if (parsedUser) {
                     setUser(parsedUser);
+                    setReviews(loadReviews(parsedUser.email));
                     setShowNotice(false);
                 } else {
                     localStorage.removeItem('dppe_user');
                     setUser(null);
+                    setReviews([]);
                     setShowNotice(true);
                 }
             } catch {
                 localStorage.removeItem('dppe_user');
                 setUser(null);
+                setReviews([]);
                 setShowNotice(true);
             }
         } else {
             setUser(null);
+            setReviews([]);
             setShowNotice(true);
         }
 
@@ -112,25 +126,50 @@ export default function MyReviews() {
             choices: updatedChoices,
         };
 
+        const allReviews = JSON.parse(
+            localStorage.getItem(STORAGE_KEY) || '[]'
+        );
+
+        const updatedAllReviews = allReviews.map((item) =>
+            item.id === review.id &&
+            item.userEmail?.toLowerCase() === user.email.toLowerCase()
+                ? updatedReview
+                : item
+        );
+
+        storeReviews(updatedAllReviews);
+
         const next = reviews.map((item) =>
             item.id === review.id ? updatedReview : item
         );
 
         setReviews(next);
-        storeReviews(next);
         setEditingId(null);
         setNotice('Review updated successfully.');
     }
 
     function confirmDelete() {
-        if (!pendingDelete) return;
+        if (!pendingDelete || !user) return;
+
+        const allReviews = JSON.parse(
+            localStorage.getItem(STORAGE_KEY) || '[]'
+        );
+
+        const updatedAllReviews = allReviews.filter(
+            (review) =>
+                !(
+                    review.id === pendingDelete.id &&
+                    review.userEmail?.toLowerCase() === user.email.toLowerCase()
+                )
+        );
+
+        storeReviews(updatedAllReviews);
 
         const next = reviews.filter(
             (review) => review.id !== pendingDelete.id
         );
 
         setReviews(next);
-        storeReviews(next);
         setPendingDelete(null);
         setNotice('Review deleted successfully.');
     }

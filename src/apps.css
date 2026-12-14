@@ -350,13 +350,19 @@
     align-items: center;
 }
 
+
 .dppe-stat-card {
+    width: 350px;
+    min-height: 150px;
     background: #ffffff;
     border: 1px solid #e2e8f0;
-    border-radius: 12px;
-    padding: 25px 30px;
+    border-radius: 16px;
+    padding: 35px 40px;
     display: flex;
     flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    text-align: center;
 }
 
 .dppe-stat-card strong {
