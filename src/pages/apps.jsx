@@ -83,6 +83,12 @@ const css = `
     .filters .btn, .card .btn {
         color: white;
     }
+    .card.reviewed-card .badge {
+    background-color: #22c55e;
+    color: white;
+    padding: 5px 10px;
+    border-radius: 5px;
+}
 `;
 
 // Nk ambik required permission yang recommended dalam untuk app tu, return array of names
@@ -122,6 +128,7 @@ export default function Scenarios() {
         const savedTheme = localStorage.getItem('dppe_theme') || 'light';
         setTheme(savedTheme);
         document.documentElement.setAttribute('data-theme', savedTheme);
+        setReviewedApps(getReviewedApps());
     }, []);
 
     const handleThemeToggle = () => {
@@ -140,21 +147,31 @@ export default function Scenarios() {
 
     // Read the reviewed apps from localStorage
     function getReviewedApps() {
-        let list = [];
+    let list = [];
 
-        for (let i = 0; i < scenarios.length; i++) {
-            let saved = localStorage.getItem('reviewed' + scenarios[i].id);
+    const savedUser = JSON.parse(
+        localStorage.getItem('dppe_user') || 'null'
+    );
 
-            if (saved === 'yes') {
-                list.push(String(scenarios[i].id));
-            }
+    if (!savedUser) return list;
+
+    const userKey = savedUser.email;
+
+    for (let i = 0; i < scenarios.length; i++) {
+        let saved = localStorage.getItem(
+            `reviewed_${userKey}_${scenarios[i].id}`
+        );
+
+        if (saved === 'yes') {
+            list.push(String(scenarios[i].id));
         }
-
-        return list;
     }
 
+    return list;
+        }
+
     // Apps that are reviewed (loaded from localStorage)
-    const [reviewedApps] = useState(getReviewedApps());
+    const [reviewedApps, setReviewedApps] = useState([]);
 
     // Get the status of a specific app
     function getStatus(id) {
@@ -251,7 +268,9 @@ export default function Scenarios() {
         let app = results[i];
 
         cards.push(
-            <div className="card" key={app.id}>
+            <div
+                className={`card ${getStatus(app.id) === 'Reviewed' ? 'reviewed-card' : ''}`}
+                key={app.id}>
                 <h4>{app.name}</h4>
                 <p>{app.description}</p>
                 <p>Category: {app.category}</p>
