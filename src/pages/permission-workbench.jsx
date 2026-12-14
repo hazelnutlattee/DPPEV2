@@ -3,43 +3,7 @@ import { useEffect, useState } from "react";
 import { scenarios } from '../data/scenarios';
 
 /* DEFAULT APP SCENARIO */
-const DEFAULT_SCENARIO = {
-  appName: "Weather Buddy",
-  description:
-    "A simple weather app that shows today's forecast and rain alerts near you.",
-  permissions: [
-    {
-      id: "location",
-      label: "Location",
-      ask: "Weather Buddy wants to know where you are.",
-      expected: "allow",
-      reason: "Needed to show the forecast for your area.",
-    },
-    {
-      id: "camera",
-      label: "Camera",
-      ask: "Weather Buddy wants to use your camera.",
-      expected: "deny",
-      reason: "A weather app does not need to take photos.",
-    },
-    {
-      id: "microphone",
-      label: "Microphone",
-      ask: "Weather Buddy wants to record audio.",
-      expected: "deny",
-      reason: "Nothing in a forecast needs your voice.",
-    },
-    {
-      id: "notifications",
-      label: "Notifications",
-      ask: "Weather Buddy wants to send you notifications.",
-      expected: "deny",
-      reason: "Your contacts are private and not related to weather.",
-    },
-  ],
-};
-
-const STORAGE_KEY = "pw_reviews";
+const STORAGE_KEY = 'pw_current_review';
 
 function loadReviews() {
   try {
@@ -60,24 +24,26 @@ function storeReviews(reviews) {
 
 export default function PermissionWorkbench({ id }) {
   const selectedApp = scenarios.find(
-    (app) => app.id === Number(id)
-  );
+  (app) => String(app.id) === String(id)
+);
 
-  const scenario = selectedApp
-    ? {
-        appName: selectedApp.name,
-        description: selectedApp.description,
-        permissions: selectedApp.requested.map((request) => ({
-          id: request.permission.toLowerCase(),
-          label: request.permission,
-          ask: request.purpose,
-          expected: request.recommended ? "allow" : "deny",
-          reason: request.rationale,
-        })),
-      }
-    : DEFAULT_SCENARIO;
+    const scenario = selectedApp
+      ? {
+          appName: selectedApp.name,
+          description: selectedApp.description,
+          permissions: selectedApp.requested.map((request) => ({
+            id: request.permission.toLowerCase(),
+            label: request.permission,
+            ask: request.purpose,
+            expected: request.recommended ? "allow" : "deny",
+            reason: request.rationale,
+          })),
+        }
+      : null;
 
-  const { appName, description, permissions } = scenario;
+    const appName = scenario?.appName || "";
+    const description = scenario?.description || "";
+    const permissions = scenario?.permissions || [];
 
   /* HEADER STATES */
   const [user, setUser] = useState(null);
@@ -201,7 +167,7 @@ export default function PermissionWorkbench({ id }) {
   }
   
   /* SAVE REVIEW */
-  function handleSave() {
+ function handleSave() {
     if (!validate()) return;
 
     const outcome = evaluate();
@@ -225,14 +191,33 @@ export default function PermissionWorkbench({ id }) {
       })),
     };
 
-    const next = [review, ...loadReviews()];
+    try {
+      // Keep all reviews for Dashboard History
+      const history = JSON.parse(
+        localStorage.getItem("pw_reviews") || "[]"
+      );
 
-    storeReviews(next);
-    setReviews(next);
+      const updatedHistory = [review, ...history];
 
-    // Redirect to My Reviews after saving
-    window.location.href = "/my-reviews";
-  }
+      localStorage.setItem(
+        "pw_reviews",
+        JSON.stringify(updatedHistory)
+      );
+
+      // Keep only the latest review for My Reviews
+      localStorage.setItem(
+        "pw_current_review",
+        JSON.stringify([review])
+      );
+
+      setReviews([review]);
+
+      // Redirect to My Reviews after saving
+      window.location.href = "/my-reviews";
+    } catch (error) {
+      setError("Unable to save your review. Please try again.");
+    }
+}
 
 
   /* RESET */
@@ -802,7 +787,6 @@ export default function PermissionWorkbench({ id }) {
           <nav className="dppe-nav-links">
             <a href="/">Home</a>
             <a href="/apps">Scenario Directory</a>
-            <a href="/permission-workbench">Permission Workbench</a>
             <a href="/my-reviews">My Reviews</a>
             <a href="/about">About & Help</a>
           </nav>

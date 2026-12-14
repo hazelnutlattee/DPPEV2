@@ -131,10 +131,6 @@ export default function About() {
 
                         <a href="/apps">Scenario Directory</a>
 
-                        <a href="/permission-workbench">
-                            Permission Workbench
-                        </a>
-
                         <a href="/my-reviews">My Reviews</a>
 
                         <a href="/about" className="active">
