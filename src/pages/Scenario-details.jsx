@@ -225,7 +225,7 @@ export default function ScenarioDetail({ id }) {
                                     </div>
                                     <h1>{app.name}</h1>
                                     <p>Task: {app.description}</p>
-                                    <div className="dppe-hero-buttons">
+                                    <div>
                                         <button
                                             type="button"
                                             className="dppe-button"
@@ -233,7 +233,7 @@ export default function ScenarioDetail({ id }) {
                                         >
                                             Open Workbench for {app.name}
                                         </button>
-                                        <a className="dppe-secondary-button" href="/my-reviews">My Reviews</a>
+                                        
                                     </div>
                                 </div>
                             </section>

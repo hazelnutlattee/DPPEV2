@@ -361,8 +361,17 @@ function confirmDelete() {
                         <p>
                             View, edit and manage your saved permission reviews.
                         </p>
+                        <br></br>
+                        <button
+                            type="button"
+                            className="mr-btn mr-view no-print"
+                            onClick={() => window.print()}
+                            disabled={editingId !== null}
+                            title={editingId !== null ? 'Save or cancel your edit before printing' : 'Print all saved reviews'}
+                        >
+                            Print Reviews
+                        </button>
                     </div>
-
                     {/* SUMMARY CARDS */}
                     <div className="mr-summary">
                         <div className="mr-summary-card">
