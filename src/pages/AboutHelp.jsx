@@ -20,18 +20,6 @@ const faqs = [
         a: "Sometimes apps request permissions for features that are not obvious, or for background processes. If the link between the permission and the app's core function is unclear, it is usually a warning sign."
     },
     {
-        q: "What does the review status mean?",
-        a: "It indicates whether the community or our team has verified the accuracy of the scenario. 'Verified' means the information has been checked."
-    },
-    {
-        q: "Can I submit my own privacy review?",
-        a: "Yes, registered users can submit reviews and share their own privacy notes from their dashboard."
-    },
-    {
-        q: "Can I turn a permission off after installing an app?",
-        a: "Yes. You can usually manage permissions in your device's settings at any time. Revoking unnecessary permissions is a good privacy habit."
-    },
-    {
         q: "How should I decide whether to grant a permission?",
         a: "Ask yourself: Does this app need this permission to perform its core function? If not, deny it. Choose the narrowest option (e.g., 'Only while using the app') whenever possible."
     }
@@ -180,11 +168,18 @@ export default function About() {
                             {theme === 'light' ? '🌙' : '☀️'}
                         </button>
 
-                        {/* LOGIN / DASHBOARD */}
+                        {/* LOGIN / LOGOUT */}
                         {user ? (
-                            <a href="/dashboard" className="dppe-button">
-                                Dashboard <span>→</span>
-                            </a>
+                            <button
+                                type="button"
+                                className="dppe-logout-button"
+                                onClick={() => {
+                                    localStorage.removeItem('dppe_user');
+                                    setUser(null);
+                                }}
+                            >
+                                Logout
+                            </button>
                         ) : (
                             <>
                                 <a href="/login" className="dppe-login">
@@ -262,12 +257,8 @@ export default function About() {
                         </div>
                     </section>
 
-                    {/* TEAM MEMBERS */}
-                    <section
-                        className="dppe-about-section"
-                        id="team-members"
-                    >
-
+                    {/* TEAM MEMBERS & CONTRIBUTION LOG */}
+                    <section className="dppe-about-section" id="team-members">
                         <div className="dppe-eyebrow-badge">
                             OUR TEAM
                         </div>
@@ -275,45 +266,83 @@ export default function About() {
                         <h2>Meet the Team</h2>
 
                         <p className="dppe-section-desc">
-                            Meet the team behind Digital Privacy Permission Explorer.
-                            Each member contributes to developing and improving this platform.
+                            The following table presents the student names, student IDs,
+                            assigned roles, and individual contribution logs of each
+                            team member involved in developing DPPE.
                         </p>
 
-                        <div className="dppe-team-grid">
+                        <div className="dppe-team-table-wrapper">
+                            <table className="dppe-team-table">
+                                <thead>
+                                    <tr>
+                                        <th>No.</th>
+                                        <th>Student Name</th>
+                                        <th>Student ID</th>
+                                        <th>Role</th>
+                                        <th>Contribution Log</th>
+                                    </tr>
+                                </thead>
 
-                            <div className="dppe-team-card">
-                                <div className="dppe-team-icon">👑</div>
-                                <h3>Ahmad Syaqir Bin Suhaidie</h3>
-                                <p className="dppe-team-id">2026123829</p>
-                                <span>Project Leader</span>
-                            </div>
+                                <tbody>
+                                    <tr>
+                                        <td>1</td>
+                                        <td>Ahmad Syaqir Bin Suhaidie</td>
+                                        <td>2026123829</td>
+                                        <td>Project Manager & Frontend Logic Developer</td>
+                                        <td>
+                                            Planned and coordinated project development,
+                                            distributed tasks among team members, monitored
+                                            project progress, developed frontend logic,
+                                            and managed page routing and navigation.
+                                        </td>
+                                    </tr>
 
-                            <div className="dppe-team-card">
-                                <div className="dppe-team-icon">💻</div>
-                                <h3>Khidir Bin Suhaizad</h3>
-                                <p className="dppe-team-id">2026124549</p>
-                                <span>Backend Developer</span>
-                            </div>
+                                    <tr>
+                                        <td>2</td>
+                                        <td>Khidir Bin Suhaizad</td>
+                                        <td>2026124549</td>
+                                        <td>Application Logic & Functionality Developer</td>
+                                        <td>
+                                            Implemented localStorage functionality, developed
+                                            data storage and retrieval functions, managed
+                                            application information, and supported
+                                            application functionality.
+                                        </td>
+                                    </tr>
 
-                            <div className="dppe-team-card">
-                                <div className="dppe-team-icon">🎨</div>
-                                <h3>Nurin Karmila Binti Kamaruddin</h3>
-                                <p className="dppe-team-id">2026132507</p>
-                                <span>Frontend Developer & UI/UX Designer</span>
-                            </div>
+                                    <tr>
+                                        <td>3</td>
+                                        <td>Nurin Karmila Binti Kamaruddin</td>
+                                        <td>2026132507</td>
+                                        <td>Frontend Developer & UI/UX Designer</td>
+                                        <td>
+                                            Designed the website interface and visual theme,
+                                            developed the Home, About and Help sections,
+                                            created shared navigation and footer components,
+                                            and maintained consistent website styling and
+                                            user experience.
+                                        </td>
+                                    </tr>
 
-                            <div className="dppe-team-card">
-                                <div className="dppe-team-icon">⚙️</div>
-                                <h3>Nur Ain Zulaikha Binti Sazali</h3>
-                                <p className="dppe-team-id">2026122285</p>
-                                <span>Frontend Developer (Interactive Features)</span>
-                            </div>
-
+                                    <tr>
+                                        <td>4</td>
+                                        <td>Nur Ain Zulaikha Binti Sazali</td>
+                                        <td>2026122285</td>
+                                        <td>Frontend Developer (Interactive Features & Functionality)</td>
+                                        <td>
+                                            Developed interactive permission selection
+                                            controls, implemented Allow and Deny options,
+                                            created permission validation, developed
+                                            review submission functionality, and managed
+                                            review history features.
+                                        </td>
+                                    </tr>
+                                </tbody>
+                            </table>
                         </div>
-
                     </section>
 
-                    {/* TECHNOLOGY CREDITS */}
+                     {/* TECHNOLOGY CREDITS */}
                     <section
                         className="dppe-about-section"
                         id="credits"
@@ -642,10 +671,6 @@ export default function About() {
 
                         <a href="/about#permission-guide">
                             Permission guide
-                        </a>
-
-                        <a href="/about#indicator-rules">
-                            Indicator rules
                         </a>
 
                         <a href="/about#faq">

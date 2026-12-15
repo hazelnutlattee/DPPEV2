@@ -335,13 +335,25 @@ function confirmDelete() {
                                 {theme === 'light' ? '🌙' : '☀️'}
                             </button>
 
+                            {/* LOGIN / LOGOUT */}
                             {user ? (
-                                <a href="/dashboard" className="dppe-button">
-                                    Dashboard <span>→</span>
-                                </a>
+                                <button
+                                    type="button"
+                                    className="dppe-logout-button"
+                                    onClick={() => {
+                                        localStorage.removeItem('dppe_user');
+                                        setUser(null);
+                                        setReviews([]);
+                                    }}
+                                >
+                                    Logout
+                                </button>
                             ) : (
                                 <>
-                                    <a href="/login" className="dppe-login">Log in</a>
+                                    <a href="/login" className="dppe-login">
+                                        Log in
+                                    </a>
+
                                     <a href="/register" className="dppe-button">
                                         Get Started <span>→</span>
                                     </a>

@@ -175,11 +175,18 @@ export default function ScenarioDetail({ id }) {
                                 {theme === 'light' ? '🌙' : '☀️'}
                             </button>
 
-                            {/* LOGIN / DASHBOARD */}
+                            {/* LOGIN / LOGOUT */}
                             {user ? (
-                                <a href="/dashboard" className="dppe-button">
-                                    Dashboard <span>→</span>
-                                </a>
+                                <button
+                                    type="button"
+                                    className="dppe-logout-button"
+                                    onClick={() => {
+                                        localStorage.removeItem('dppe_user');
+                                        setUser(null);
+                                    }}
+                                >
+                                    Logout
+                                </button>
                             ) : (
                                 <>
                                     <a href="/login" className="dppe-login">
@@ -191,7 +198,6 @@ export default function ScenarioDetail({ id }) {
                                     </a>
                                 </>
                             )}
-
                         </div>
                     </div>
                 </header>

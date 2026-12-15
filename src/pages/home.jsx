@@ -90,6 +90,14 @@ export default function Home() {
         document.documentElement.setAttribute('data-theme', newTheme);
     };
 
+        // Logout function
+        const handleLogout = () => {
+            localStorage.removeItem('dppe_user');
+            setUser(null);
+            setReviewCount(0);
+            setShowNotice(true);
+        };
+
     return (
         <>
             {/* SIMULATION NOTICE POP-UP */}
@@ -174,11 +182,15 @@ export default function Home() {
                                 {theme === 'light' ? '🌙' : '☀️'}
                             </button>
 
-                            {/* LOGIN / DASHBOARD */}
+                            {/* LOGIN / LOGOUT */}
                             {user ? (
-                                <a href="/dashboard" className="dppe-button">
-                                    Dashboard <span>→</span>
-                                </a>
+                                <button
+                                    type="button"
+                                    className="dppe-logout-button"
+                                    onClick={handleLogout}
+                                >
+                                    Logout
+                                </button>
                             ) : (
                                 <>
                                     <a href="/login" className="dppe-login">
@@ -200,9 +212,27 @@ export default function Home() {
                     {/* HERO / LEARNING PURPOSE */}
                     <section className="dppe-hero" id="home">
                         <div className="dppe-hero-inner">
-                            <div className="dppe-hero-content">
+                           <div className="dppe-hero-content">
 
-                                <div className="dppe-eyebrow">
+                           {/* WELCOME MESSAGE */}
+                                {user && (
+                                    <div className="dppe-welcome">
+                                        <span className="dppe-welcome-label">
+                                            ✦ YOUR PERSONAL PRIVACY SPACE
+                                        </span>
+
+                                        <h2>
+                                            Welcome back,
+                                            <span> {user.name}!</span>
+                                        </h2>
+
+                                        <p>
+                                            Great to see you again. Ready to explore your digital privacy?
+                                        </p>
+                                    </div>
+                                )}
+
+                            <div className="dppe-eyebrow">
                                     <span className="dppe-live-dot"></span>
                                     DIGITAL PRIVACY TRANSPARENCY
                                 </div>
@@ -241,8 +271,8 @@ export default function Home() {
                                 <span>Reviews Submitted</span>
                             </div>
                         </div>
-                    </section>                   
-                    
+                    </section>
+
                     {/* ABOUT THE EXPLORER */}
                     <section className="dppe-section dppe-about" id="about">
                         <div className="dppe-section-inner dppe-about-grid">

@@ -3,7 +3,6 @@ import Home from './pages/home';
 import Login from './pages/Login';
 import Register from './pages/Register';
 import AboutHelp from './pages/AboutHelp';
-import Dashboard from './pages/Dashboard';
 import ScenarioDetail from './pages/Scenario-details';
 import Apps from './pages/apps';
 import PermissionWorkbench from './pages/permission-workbench';
@@ -57,10 +56,6 @@ function App() {
 
     if (path === '/my-reviews') {
         return <MyReviews />;
-    }
-
-    if (path === '/dashboard') {
-        return <Dashboard />;
     }
 
     return <Home />;

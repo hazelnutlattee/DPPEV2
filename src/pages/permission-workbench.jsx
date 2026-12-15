@@ -527,21 +527,30 @@ export default function PermissionWorkbench({ id }) {
               {theme === "light" ? "🌙" : "☀️"}
             </button>
 
-            {user ? (
-              <a href="/dashboard" className="dppe-button">
-                Dashboard <span>→</span>
-              </a>
-            ) : (
-              <>
-                <a href="/login" className="dppe-login">
-                  Log in
-                </a>
+              {/* LOGIN / LOGOUT */}
+              {user ? (
+                  <button
+                      type="button"
+                      className="dppe-logout-button"
+                      onClick={() => {
+                          localStorage.removeItem('dppe_user');
+                          setUser(null);
+                          setReviews([]);
+                      }}
+                  >
+                      Logout
+                  </button>
+              ) : (
+                  <>
+                      <a href="/login" className="dppe-login">
+                          Log in
+                      </a>
 
-                <a href="/register" className="dppe-button">
-                  Get Started <span>→</span>
-                </a>
-              </>
-            )}
+                      <a href="/register" className="dppe-button">
+                          Get Started <span>→</span>
+                      </a>
+                  </>
+              )}
           </div>
         </div>
       </header>

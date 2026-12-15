@@ -23,13 +23,13 @@ export default function Register() {
             return;
         }
 
-        if (password !== passwordConfirmation) {
-            setError('Passwords do not match.');
+        if (password.length < 8) {
+            setError('Password must be at least 8 characters.');
             return;
         }
 
-        if (password.length < 8) {
-            setError('Password must be at least 8 characters.');
+        if (password !== passwordConfirmation) {
+            setError('Passwords do not match.');
             return;
         }
 
@@ -121,12 +121,18 @@ export default function Register() {
                             id="password"
                             type="password"
                             required
+                            minLength={8}
                             autoComplete="new-password"
                             value={password}
                             onChange={(e) => setPassword(e.target.value)}
                             placeholder="Password"
                             className="w-full rounded-lg border border-gray-300 px-4 py-3 text-gray-900 outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-100"
                         />
+
+                        <p className="mt-2 text-xs text-gray-500">
+                            <span className="mr-1">ⓘ</span>
+                            Password must be at least 8 characters.
+                        </p>
                     </div>
 
                     <div>
