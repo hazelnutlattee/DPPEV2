@@ -64,8 +64,9 @@ export default function MyReviews() {
     const [editChoices, setEditChoices] = useState({});
     const [expandedId, setExpandedId] = useState(null);
     const [pendingDelete, setPendingDelete] = useState(null);
+    const [deletedReview, setDeletedReview] = useState(null);
     const [notice, setNotice] = useState('');
-
+    
     useEffect(() => {
         document.title = 'My Reviews - DPPE';
 
@@ -114,26 +115,26 @@ export default function MyReviews() {
         document.documentElement.setAttribute('data-theme', newTheme);
     };
 
-    function startEdit(review) {
-        setEditingId(review.id);
+        function startEdit(review) {
+                setEditingId(review.id);
 
-        const choices = {};
+                const choices = {};
 
-        (Array.isArray(review.choices) ? review.choices : []).forEach((item) => {
-            choices[item.label] = item.choice;
-        });
+                (Array.isArray(review.choices) ? review.choices : []).forEach((item) => {
+                    choices[item.label] = item.choice;
+                });
 
-        setEditChoices(choices);
-        setExpandedId(review.id);
-        setNotice('');
-    }
+                setEditChoices(choices);
+                setExpandedId(review.id);
+                setNotice('');
+            }
 
-    function handleEditChoice(label, value) {
-        setEditChoices((previous) => ({
-            ...previous,
-            [label]: value,
-        }));
-    }
+            function handleEditChoice(label, value) {
+                setEditChoices((previous) => ({
+                    ...previous,
+                    [label]: value,
+                }));
+            }
 
     
         function saveEdit(review) {
@@ -202,42 +203,79 @@ export default function MyReviews() {
             setEditingId(null);
             setNotice('Review and score updated successfully.');
         }
+   
+        function confirmDelete() {
+            if (!pendingDelete || !user) return;
 
+            const allReviews = JSON.parse(
+                localStorage.getItem(STORAGE_KEY) || '[]'
+            );
 
-    
-function confirmDelete() {
-    if (!pendingDelete || !user) return;
+            const removedReviews = allReviews.filter(
+                (review) =>
+                    review.appName === pendingDelete.appName &&
+                    review.userEmail?.toLowerCase() === user.email.toLowerCase()
+            );
 
-    const allReviews = JSON.parse(
-        localStorage.getItem(STORAGE_KEY) || '[]'
-    );
+            const updatedAllReviews = allReviews.filter(
+                (review) =>
+                    !(
+                        review.appName === pendingDelete.appName &&
+                        review.userEmail?.toLowerCase() === user.email.toLowerCase()
+                    )
+            );
 
-    // Delete all reviews for this app and user
-    const updatedAllReviews = allReviews.filter(
-        (review) =>
-            !(
-                review.appName === pendingDelete.appName &&
-                review.userEmail?.toLowerCase() === user.email.toLowerCase()
-            )
-    );
+            setDeletedReview(removedReviews);
+            console.log('Deleted reviews:', removedReviews);
 
-    storeReviews(updatedAllReviews);
+            storeReviews(updatedAllReviews);
 
-    // Reset app review status
-    const deletedApp = scenarios.find(
-        (app) => app.name === pendingDelete.appName
-    );
+            const deletedApp = scenarios.find(
+                (app) => app.name === pendingDelete.appName
+            );
 
-    if (deletedApp) {
-        localStorage.removeItem(
-            `reviewed_${user.email}_${deletedApp.id}`
-        );
-    }
+            if (deletedApp) {
+                localStorage.removeItem(
+                    `reviewed_${user.email}_${deletedApp.id}`
+                );
+            }
 
-    setReviews(loadReviews(user.email));
-    setPendingDelete(null);
-    setNotice('Review deleted successfully.');
-}
+            setReviews(loadReviews(user.email));
+            setPendingDelete(null);
+            setNotice('Review deleted successfully.');
+        }
+
+                function handleUndoDelete() {
+            if (!deletedReview || !user) return;
+
+            const allReviews = JSON.parse(
+                localStorage.getItem(STORAGE_KEY) || '[]'
+            );
+
+            const restoredReviews = [
+                ...allReviews,
+                ...deletedReview
+            ];
+
+            storeReviews(restoredReviews);
+            setReviews(loadReviews(user.email));
+
+            deletedReview.forEach((review) => {
+                const app = scenarios.find(
+                    (item) => item.name === review.appName
+                );
+
+                if (app) {
+                    localStorage.setItem(
+                        `reviewed_${user.email}_${app.id}`,
+                        'true'
+                    );
+                }
+            });
+
+            setDeletedReview(null);
+            setNotice('Review restored successfully.');
+        }
 
 
     const totalReviews = reviews.length;
@@ -434,7 +472,21 @@ function confirmDelete() {
                         <span>{totalReviews} saved</span>
                     </div>
 
-                    {notice && <div className="mr-notice">{notice}</div>}
+                    {notice && (
+                                <div className="mr-undo-notice">
+                                    <span>{notice}</span>
+
+                                    {deletedReview && (
+                                        <button
+                                            type="button"
+                                            onClick={handleUndoDelete}
+                                            className="mr-undo-btn"
+                                        >
+                                            Undo
+                                        </button>
+                                    )}
+                                </div>
+                            )}
 
                     {reviews.length === 0 ? (
                         <div className="mr-card mr-empty">
