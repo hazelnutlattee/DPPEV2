@@ -24,9 +24,21 @@ function loadReviews(userEmail) {
             (a, b) => Number(b.id) - Number(a.id)
         );
 
-       
-        // Show only the most recent review overall
-        return userReviews.slice(0, 1);
+        // Keep only the latest review for each app
+        const latestReviews = new Map();
+
+        userReviews.forEach((review) => {
+            const appKey = (review.appName || 'Unnamed App')
+                .replace(/\s+/g, ' ')
+                .trim()
+                .toLowerCase();
+
+            if (!latestReviews.has(appKey)) {
+                latestReviews.set(appKey, review);
+            }
+        });
+
+        return Array.from(latestReviews.values());
 
     } catch {
         return [];
@@ -192,37 +204,53 @@ export default function MyReviews() {
         }
 
 
-    function confirmDelete() {
-        if (!pendingDelete || !user) return;
+    
+function confirmDelete() {
+    if (!pendingDelete || !user) return;
 
-        const allReviews = JSON.parse(
-            localStorage.getItem(STORAGE_KEY) || '[]'
+    const allReviews = JSON.parse(
+        localStorage.getItem(STORAGE_KEY) || '[]'
+    );
+
+    // Delete all reviews for this app and user
+    const updatedAllReviews = allReviews.filter(
+        (review) =>
+            !(
+                review.appName === pendingDelete.appName &&
+                review.userEmail?.toLowerCase() === user.email.toLowerCase()
+            )
+    );
+
+    storeReviews(updatedAllReviews);
+
+    // Reset app review status
+    const deletedApp = scenarios.find(
+        (app) => app.name === pendingDelete.appName
+    );
+
+    if (deletedApp) {
+        localStorage.removeItem(
+            `reviewed_${user.email}_${deletedApp.id}`
         );
-
-        const updatedAllReviews = allReviews.filter(
-            (review) =>
-                !(
-                    review.id === pendingDelete.id &&
-                    review.userEmail?.toLowerCase() === user.email.toLowerCase()
-                )
-        );
-
-        storeReviews(updatedAllReviews);
-
-        const next = reviews.filter(
-            (review) => review.id !== pendingDelete.id
-        );
-
-        setReviews(next);
-        setPendingDelete(null);
-        setNotice('Review deleted successfully.');
     }
+
+    setReviews(loadReviews(user.email));
+    setPendingDelete(null);
+    setNotice('Review deleted successfully.');
+}
+
 
     const totalReviews = reviews.length;
 
     const reviewedApps = new Set(
         reviews.map((review) => review.appName)
     ).size;
+
+    const totalApps = scenarios.length;
+
+    const learningProgress = totalApps > 0
+    ? Math.round((reviewedApps / totalApps) * 100)
+    : 0;
 
     const totalAllow = reviews.reduce(
         (total, review) =>
@@ -360,6 +388,23 @@ export default function MyReviews() {
                             <div className="mr-summary-number">{totalDeny}</div>
                             <div className="mr-summary-label">Permissions Denied</div>
                         </div>
+
+
+                        <div className="mr-summary-card">
+                            <div className="mr-summary-icon">📈</div>
+                            <div className="mr-summary-number">
+                                {learningProgress}%
+                            </div>
+                            <div className="mr-summary-label">Learning Progress</div>
+
+                            <div className="mr-learning-track">
+                                <div
+                                    className="mr-learning-fill"
+                                    style={{ width: `${learningProgress}%` }}
+                                />
+                            </div>
+                        </div>
+
                     </div>
 
                     {/* SAVED REVIEWS */}

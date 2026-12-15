@@ -1,13 +1,14 @@
-
 import { useEffect, useState } from "react";
-import { scenarios } from '../data/scenarios';
-import '../workbenchPermission.css';
+import { scenarios } from "../data/scenarios";
+import "../workbenchPermission.css";
 
-/* DEFAULT APP SCENARIO */
-const STORAGE_KEY = 'pw_current_review';
-const ACTIVITY_KEY = 'dppe_activities';
-const PERMISSIONS_KEY = 'dppe_permission_decisions';
+/* STORAGE KEYS */
+const STORAGE_KEY = "pw_current_review";
+const ACTIVITY_KEY = "dppe_activities";
+const PERMISSIONS_KEY = "dppe_permission_decisions";
+const DRAFT_KEY = "pw_drafts";
 
+/* LOAD REVIEWS */
 function loadReviews() {
   try {
     const raw = localStorage.getItem(STORAGE_KEY);
@@ -25,15 +26,34 @@ function storeReviews(reviews) {
   }
 }
 
+/* LOAD AND STORE DRAFTS */
+function loadDrafts() {
+  try {
+    const raw = localStorage.getItem(DRAFT_KEY);
+    const parsed = raw ? JSON.parse(raw) : [];
+    return Array.isArray(parsed) ? parsed : [];
+  } catch {
+    return [];
+  }
+}
+
+function storeDrafts(drafts) {
+  try {
+    localStorage.setItem(DRAFT_KEY, JSON.stringify(drafts));
+  } catch {
+    console.log("Unable to save drafts.");
+  }
+}
+
 /* RECORD RECENT ACTIVITY */
 function recordActivity(activity) {
   try {
     const activities = JSON.parse(
-      localStorage.getItem(ACTIVITY_KEY) || '[]'
+      localStorage.getItem(ACTIVITY_KEY) || "[]"
     );
 
     if (!Array.isArray(activities)) {
-      throw new Error('Invalid activity data');
+      throw new Error("Invalid activity data");
     }
 
     activities.push({
@@ -47,7 +67,7 @@ function recordActivity(activity) {
       JSON.stringify(activities)
     );
   } catch (error) {
-    console.error('Unable to record activity:', error);
+    console.error("Unable to record activity:", error);
   }
 }
 
@@ -55,11 +75,11 @@ function recordActivity(activity) {
 function savePermissionDecision(decision) {
   try {
     const allDecisions = JSON.parse(
-      localStorage.getItem(PERMISSIONS_KEY) || '[]'
+      localStorage.getItem(PERMISSIONS_KEY) || "[]"
     );
 
     if (!Array.isArray(allDecisions)) {
-      throw new Error('Invalid permission data');
+      throw new Error("Invalid permission data");
     }
 
     const existingIndex = allDecisions.findIndex(
@@ -87,7 +107,7 @@ function savePermissionDecision(decision) {
       JSON.stringify(allDecisions)
     );
   } catch (error) {
-    console.error('Unable to save permission decision:', error);
+    console.error("Unable to save permission decision:", error);
   }
 }
 
@@ -95,8 +115,6 @@ export default function PermissionWorkbench({ id }) {
   const selectedApp = scenarios.find(
     (app) => String(app.id) === String(id)
   );
-
-  console.log("Selected App:", selectedApp);
 
   const scenario = selectedApp
     ? {
@@ -128,29 +146,57 @@ export default function PermissionWorkbench({ id }) {
   const [reviews, setReviews] = useState([]);
   const [pendingDelete, setPendingDelete] = useState(null);
 
+  /* LOAD USER, THEME, REVIEWS AND APP DRAFT */
   useEffect(() => {
-    // Load user
     const savedUser = localStorage.getItem("dppe_user");
+    let currentUser = null;
 
     if (savedUser) {
       try {
-        setUser(JSON.parse(savedUser));
+        currentUser = JSON.parse(savedUser);
+        setUser(currentUser);
       } catch {
         localStorage.removeItem("dppe_user");
         setUser(null);
       }
+    } else {
+      setUser(null);
     }
 
-    // Load theme
     const savedTheme =
       localStorage.getItem("dppe_theme") || "light";
 
     setTheme(savedTheme);
-    document.documentElement.setAttribute("data-theme", savedTheme);
+    document.documentElement.setAttribute(
+      "data-theme",
+      savedTheme
+    );
 
-    // Load reviews
     setReviews(loadReviews());
-  }, []);
+
+    // Clear previous app choices before loading another app
+    setChoices({});
+    setResult(null);
+    setError("");
+    setNotice("");
+
+    // Load draft for the current user and selected app
+    if (currentUser?.email && selectedApp) {
+      const drafts = loadDrafts();
+      const userEmail = currentUser.email.toLowerCase();
+
+      const savedDraft = drafts.find(
+        (draft) =>
+          draft.userEmail === userEmail &&
+          String(draft.appId) === String(selectedApp.id)
+      );
+
+      if (savedDraft) {
+        setChoices(savedDraft.choices || {});
+        setNotice("Draft loaded. Continue where you left off.");
+      }
+    }
+  }, [selectedApp?.id]);
 
   /* THEME TOGGLE */
   function handleThemeToggle() {
@@ -158,7 +204,10 @@ export default function PermissionWorkbench({ id }) {
 
     setTheme(newTheme);
     localStorage.setItem("dppe_theme", newTheme);
-    document.documentElement.setAttribute("data-theme", newTheme);
+    document.documentElement.setAttribute(
+      "data-theme",
+      newTheme
+    );
   }
 
   /* PROGRESS */
@@ -172,7 +221,7 @@ export default function PermissionWorkbench({ id }) {
     (p) => !choices[p.id]
   );
 
-  const isComplete = decided === total;
+  const isComplete = total > 0 && decided === total;
 
   const percent = total
     ? Math.round((decided / total) * 100)
@@ -187,15 +236,17 @@ export default function PermissionWorkbench({ id }) {
       [id]: value,
     }));
 
-    // Record only when the decision is new or changed
-    if (user?.email && selectedApp && previousValue !== value) {
+    if (
+      user?.email &&
+      selectedApp &&
+      previousValue !== value
+    ) {
       const userEmail = user.email.toLowerCase();
 
       const permission = permissions.find(
         (item) => item.id === id
       );
 
-      // Save the latest permission decision for the overview
       savePermissionDecision({
         userEmail,
         appId: selectedApp.id,
@@ -205,11 +256,10 @@ export default function PermissionWorkbench({ id }) {
         choice: value,
       });
 
-      // Record the action in Recent Activity
       recordActivity({
         userEmail,
-        type: 'permission',
-        action: 'Changed Permission',
+        type: "permission",
+        action: "Changed Permission",
         appId: selectedApp.id,
         appName,
         permission: permission?.label || id,
@@ -269,9 +319,61 @@ export default function PermissionWorkbench({ id }) {
     setResult(evaluate());
   }
 
+  /* SAVE DRAFT */
+  function handleSaveDraft() {
+    let savedUser = null;
+
+    try {
+      savedUser = JSON.parse(
+        localStorage.getItem("dppe_user") || "null"
+      );
+    } catch {
+      savedUser = null;
+    }
+
+    if (!savedUser || !savedUser.email) {
+      window.location.href = "/login";
+      return;
+    }
+
+    if (!selectedApp || Object.keys(choices).length === 0) {
+      setError(
+        "Please make at least one permission choice before saving your draft."
+      );
+      setNotice("");
+      return;
+    }
+
+    const userEmail = savedUser.email.toLowerCase();
+
+    const drafts = loadDrafts();
+
+    const updatedDrafts = drafts.filter(
+      (draft) =>
+        !(
+          draft.userEmail === userEmail &&
+          String(draft.appId) === String(selectedApp.id)
+        )
+    );
+
+    updatedDrafts.unshift({
+      userEmail,
+      appId: selectedApp.id,
+      appName,
+      choices,
+      updatedAt: new Date().toISOString(),
+    });
+
+    storeDrafts(updatedDrafts);
+
+    setError("");
+    setNotice(
+      "Draft saved successfully. You can continue later."
+    );
+  }
+
   /* SAVE REVIEW */
   function handleSave() {
-    // Check whether user is logged in
     let savedUser = null;
 
     try {
@@ -290,7 +392,6 @@ export default function PermissionWorkbench({ id }) {
     if (!validate()) return;
 
     const outcome = evaluate();
-
     const userEmail = savedUser.email.toLowerCase();
 
     const review = {
@@ -314,13 +415,13 @@ export default function PermissionWorkbench({ id }) {
     };
 
     try {
-      // Keep all reviews for Dashboard History
+      // Keep all reviews for review history
       const history = JSON.parse(
         localStorage.getItem("pw_reviews") || "[]"
       );
 
       if (!Array.isArray(history)) {
-        throw new Error('Invalid review history');
+        throw new Error("Invalid review history");
       }
 
       const updatedHistory = [review, ...history];
@@ -330,24 +431,24 @@ export default function PermissionWorkbench({ id }) {
         JSON.stringify(updatedHistory)
       );
 
-      // Record review submission in Recent Activity
+      // Record review submission
       recordActivity({
         userEmail,
-        type: 'review',
-        action: 'Submitted Review',
+        type: "review",
+        action: "Submitted Review",
         appId: selectedApp?.id,
         appName,
         score: outcome.score,
         total: outcome.total,
       });
 
-      // Keep only the latest review for My Reviews
+      // Keep latest review for My Reviews
       localStorage.setItem(
         "pw_current_review",
         JSON.stringify([review])
       );
 
-      // Mark app as reviewed by this user
+      // Mark app as reviewed
       if (selectedApp) {
         localStorage.setItem(
           `reviewed_${userEmail}_${selectedApp.id}`,
@@ -355,11 +456,21 @@ export default function PermissionWorkbench({ id }) {
         );
       }
 
+      // Remove only this user's draft for this app
+      const remainingDrafts = loadDrafts().filter(
+        (draft) =>
+          !(
+            draft.userEmail === userEmail &&
+            String(draft.appId) === String(selectedApp?.id)
+          )
+      );
+
+      storeDrafts(remainingDrafts);
+
       setReviews([review]);
 
-      // Redirect to My Reviews after saving
+      // Redirect to My Reviews
       window.location.href = "/my-reviews";
-
     } catch (error) {
       setError("Unable to save your review. Please try again.");
     }
@@ -390,7 +501,6 @@ export default function PermissionWorkbench({ id }) {
       {/* NAVIGATION */}
       <header className="dppe-navbar sticky top-0 z-50">
         <div className="dppe-nav-inner">
-
           <a href="/" className="dppe-brand">
             <span className="dppe-brand-icon">◈</span>
             <span>
@@ -407,7 +517,6 @@ export default function PermissionWorkbench({ id }) {
           </nav>
 
           <div className="dppe-nav-actions">
-
             <button
               type="button"
               className="dppe-theme-toggle"
@@ -433,14 +542,12 @@ export default function PermissionWorkbench({ id }) {
                 </a>
               </>
             )}
-
           </div>
         </div>
       </header>
 
       {/* PERMISSION WORKBENCH */}
       <div className="pw-page">
-
         <header className="pw-header">
           <span className="pw-eyebrow">
             <i className="pw-dot" /> Permission Workbench
@@ -454,7 +561,6 @@ export default function PermissionWorkbench({ id }) {
         </header>
 
         <main className="pw-main">
-
           {/* APP INFORMATION */}
           <section className="pw-intro">
             <h2>{appName}</h2>
@@ -464,11 +570,16 @@ export default function PermissionWorkbench({ id }) {
           {/* PROGRESS */}
           <section className="pw-card" aria-live="polite">
             <div className="pw-progress-row">
-              <strong>{decided} of {total} decisions made</strong>
+              <strong>
+                {decided} of {total} decisions made
+              </strong>
 
-              <span className={
-                "pw-chip " + (isComplete ? "pw-chip-ok" : "pw-chip-warn")
-              }>
+              <span
+                className={
+                  "pw-chip " +
+                  (isComplete ? "pw-chip-ok" : "pw-chip-warn")
+                }
+              >
                 {isComplete ? "Complete" : "Incomplete"}
               </span>
             </div>
@@ -482,7 +593,10 @@ export default function PermissionWorkbench({ id }) {
               aria-label="Decisions completed"
             >
               <div
-                className={"pw-bar-fill " + (isComplete ? "pw-bar-done" : "")}
+                className={
+                  "pw-bar-fill " +
+                  (isComplete ? "pw-bar-done" : "")
+                }
                 style={{ width: percent + "%" }}
               />
             </div>
@@ -503,15 +617,18 @@ export default function PermissionWorkbench({ id }) {
 
             return (
               <section className="pw-card" key={p.id}>
-
                 <div className="pw-perm-head">
                   <h3>{p.label}</h3>
 
                   {value && (
-                    <span className={
-                      "pw-chip " +
-                      (value === "allow" ? "pw-chip-ok" : "pw-chip-deny")
-                    }>
+                    <span
+                      className={
+                        "pw-chip " +
+                        (value === "allow"
+                          ? "pw-chip-ok"
+                          : "pw-chip-deny")
+                      }
+                    >
                       {value === "allow" ? "Allowed" : "Denied"}
                     </span>
                   )}
@@ -550,17 +667,18 @@ export default function PermissionWorkbench({ id }) {
                 </div>
 
                 {row && (
-                  <p className={
-                    "pw-feedback " +
-                    (row.correct ? "pw-good" : "pw-bad")
-                  }>
+                  <p
+                    className={
+                      "pw-feedback " +
+                      (row.correct ? "pw-good" : "pw-bad")
+                    }
+                  >
                     <strong>
                       {row.correct ? "Good choice. " : "Think again. "}
                     </strong>
                     {row.reason}
                   </p>
                 )}
-
               </section>
             );
           })}
@@ -607,6 +725,14 @@ export default function PermissionWorkbench({ id }) {
             <button
               type="button"
               className="pw-btn pw-primary"
+              onClick={handleSaveDraft}
+            >
+              Save Draft
+            </button>
+
+            <button
+              type="button"
+              className="pw-btn pw-primary"
               onClick={handleSave}
             >
               Save Review
@@ -625,8 +751,6 @@ export default function PermissionWorkbench({ id }) {
         {/* FOOTER */}
         <footer className="dppe-footer">
           <div className="dppe-footer-inner">
-
-            {/* BRAND & DESCRIPTION */}
             <div className="dppe-footer-brand">
               <a href="/" className="dppe-brand">
                 <span className="dppe-brand-icon">◈</span>
@@ -643,7 +767,6 @@ export default function PermissionWorkbench({ id }) {
               </p>
             </div>
 
-            {/* EXPLORE */}
             <div className="dppe-footer-links">
               <strong>EXPLORE</strong>
               <a href="/">Home</a>
@@ -651,7 +774,6 @@ export default function PermissionWorkbench({ id }) {
               <a href="/my-reviews">My reviews</a>
             </div>
 
-            {/* LEARN */}
             <div className="dppe-footer-links">
               <strong>LEARN</strong>
               <a href="/about">About the project</a>
@@ -659,7 +781,6 @@ export default function PermissionWorkbench({ id }) {
               <a href="/about#faq">FAQs</a>
             </div>
 
-            {/* RISK LEVELS */}
             <div className="dppe-footer-risk-levels">
               <strong>RISK LEVELS</strong>
 
@@ -683,17 +804,14 @@ export default function PermissionWorkbench({ id }) {
                 High — broad personal access
               </div>
             </div>
-
           </div>
 
-          {/* FOOTER BOTTOM */}
           <div className="dppe-footer-bottom">
             <span>
               © {new Date().getFullYear()} DPPE · Digital Privacy Explorer.
             </span>
           </div>
         </footer>
-
       </div>
     </>
   );
