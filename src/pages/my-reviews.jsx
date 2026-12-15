@@ -1,8 +1,9 @@
-
 import { useEffect, useState } from 'react';
+import { scenarios } from '../data/scenarios';
 import '../myReview.css';
 
 const STORAGE_KEY = 'pw_reviews';
+
 
 function loadReviews(userEmail) {
     try {
@@ -13,14 +14,25 @@ function loadReviews(userEmail) {
             return [];
         }
 
-        return parsed.filter(
+        const userReviews = parsed.filter(
             (review) =>
                 review.userEmail?.toLowerCase() === userEmail.toLowerCase()
         );
+
+        // Sort newest review first
+        userReviews.sort(
+            (a, b) => Number(b.id) - Number(a.id)
+        );
+
+       
+        // Show only the most recent review overall
+        return userReviews.slice(0, 1);
+
     } catch {
         return [];
     }
 }
+
 
 function storeReviews(reviews) {
     try {
@@ -111,42 +123,74 @@ export default function MyReviews() {
         }));
     }
 
-    function saveEdit(review) {
-        const originalChoices = Array.isArray(review.choices)
-            ? review.choices
-            : [];
+    
+        function saveEdit(review) {
+            const originalChoices = Array.isArray(review.choices)
+                ? review.choices
+                : [];
 
-        const updatedChoices = originalChoices.map((item) => ({
-            ...item,
-            choice: editChoices[item.label] || item.choice,
-        }));
+            const app = scenarios.find(
+                (item) => item.name === review.appName
+            );
 
-        const updatedReview = {
-            ...review,
-            choices: updatedChoices,
-        };
+            if (!app) {
+                setNotice('Unable to find app requirements.');
+                return;
+            }
 
-        const allReviews = JSON.parse(
-            localStorage.getItem(STORAGE_KEY) || '[]'
-        );
+            const updatedChoices = originalChoices.map((item) => {
+                const requirement = app.requested.find(
+                    (permission) => permission.permission === item.label
+                );
 
-        const updatedAllReviews = allReviews.map((item) =>
-            item.id === review.id &&
-            item.userEmail?.toLowerCase() === user.email.toLowerCase()
-                ? updatedReview
-                : item
-        );
+                const expectedChoice = requirement?.recommended
+                    ? 'allow'
+                    : 'deny';
 
-        storeReviews(updatedAllReviews);
+                const selectedChoice = (
+                    editChoices[item.label] || item.choice
+                ).toLowerCase();
 
-        const next = reviews.map((item) =>
-            item.id === review.id ? updatedReview : item
-        );
+                return {
+                    ...item,
+                    choice: selectedChoice,
+                    correct: selectedChoice === expectedChoice,
+                };
+            });
 
-        setReviews(next);
-        setEditingId(null);
-        setNotice('Review updated successfully.');
-    }
+            const updatedScore = updatedChoices.filter(
+                (item) => item.correct
+            ).length;
+
+            const updatedReview = {
+                ...review,
+                choices: updatedChoices,
+                score: updatedScore,
+                total: updatedChoices.length,
+            };
+
+            const allReviews = JSON.parse(
+                localStorage.getItem(STORAGE_KEY) || '[]'
+            );
+
+            const updatedAllReviews = allReviews.map((item) =>
+                item.id === review.id &&
+                item.userEmail?.toLowerCase() === user.email.toLowerCase()
+                    ? updatedReview
+                    : item
+            );
+
+            storeReviews(updatedAllReviews);
+
+            const next = reviews.map((item) =>
+                item.id === review.id ? updatedReview : item
+            );
+
+            setReviews(next);
+            setEditingId(null);
+            setNotice('Review and score updated successfully.');
+        }
+
 
     function confirmDelete() {
         if (!pendingDelete || !user) return;
@@ -351,8 +395,8 @@ export default function MyReviews() {
                             const score = Number(review.score) || 0;
                             const reviewTotal = Number(review.total) || choices.length;
 
-                            const percentage = reviewTotal > 0
-                                ? Math.min(100, Math.max(0, (score / reviewTotal) * 100))
+                            const percentage = choices.length > 0
+                                ? (allowCount / choices.length) * 100
                                 : 0;
 
                             return (
