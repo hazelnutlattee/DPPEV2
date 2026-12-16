@@ -2315,4 +2315,28 @@
         grid-column: 1;
         width: 100%;
     }
+
+    /* RESET ALL DATA BUTTON */
+    .dppe-footer-reset {
+        display: flex;
+        align-items: flex-start;
+        justify-content: flex-end;
+    }
+
+    .dppe-footer-reset button {
+        padding: 10px 18px;
+        border: 1px solid #ef4444;
+        border-radius: 8px;
+        background: transparent;
+        color: #ef4444;
+        font-size: 13px;
+        font-weight: 600;
+        cursor: pointer;
+        transition: 0.2s ease;
+    }
+
+    .dppe-footer-reset button:hover {
+        background: #ef4444;
+        color: white;
+    }
 }

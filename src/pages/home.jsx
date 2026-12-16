@@ -27,6 +27,7 @@ export default function Home() {
     const [showNotice, setShowNotice] = useState(false);
     const [theme, setTheme] = useState('light');
     const [reviewCount, setReviewCount] = useState(0);
+    const [showResetModal, setShowResetModal] = useState(false);
 
     useEffect(() => {
         // Set page title
@@ -96,6 +97,17 @@ export default function Home() {
             setUser(null);
             setReviewCount(0);
             setShowNotice(true);
+        };
+
+        const handleResetAll = () => {
+        const confirmed = window.confirm(
+                'Are you sure you want to reset all DPPE data? This action cannot be undone.'
+            );
+
+            if (!confirmed) return;
+
+            localStorage.clear();
+            window.location.href = '/';
         };
 
     return (
@@ -442,6 +454,15 @@ export default function Home() {
                         <a href="/apps">Scenario Directory</a>
                         <a href="/my-reviews">My Reviews</a>
                         <a href="/about">About & Help</a>
+                    </div>
+
+                    <div className="dppe-footer-reset">
+                        <button
+                            type="button"
+                            onClick={handleResetAll}
+                        >
+                            Reset All Data
+                        </button>
                     </div>
 
                 </div>
