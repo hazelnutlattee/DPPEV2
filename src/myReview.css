@@ -483,6 +483,41 @@
     line-height: 1.5;
 }
 
+.mr-modal-actions {
+    display: flex;
+    justify-content: flex-end;
+    gap: 10px;
+    margin-top: 24px;
+}
+
+.mr-modal-actions button {
+    border: none;
+    border-radius: 8px;
+    padding: 10px 16px;
+    font-size: 13px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: 0.2s ease;
+}
+
+.mr-modal-actions button:first-child {
+    background: #e2e8f0;
+    color: #334155;
+}
+
+.mr-modal-actions button:first-child:hover {
+    background: #cbd5e1;
+}
+
+.mr-modal-actions button:last-child {
+    background: #dc2626;
+    color: white;
+}
+
+.mr-modal-actions button:last-child:hover {
+    background: #b91c1c;
+}
+
 /* FOOTER */
 .mr-page .dppe-footer {
     background: #ffffff;

@@ -54,6 +54,25 @@ function storeReviews(reviews) {
     }
 }
 
+function calculateExposureScore(choices) {
+    const weights = {
+        location: 3,
+        camera: 3,
+        microphone: 3,
+        notifications: 1,
+    };
+
+    return choices.reduce((total, item) => {
+        const permission = item.label?.toLowerCase();
+        const choice = item.choice?.toLowerCase();
+
+        if (choice === 'allow') {
+            return total + (weights[permission] || 0);
+        }
+
+        return total;
+    }, 0);
+}
 export default function MyReviews() {
     const [reviews, setReviews] = useState([]);
     const [user, setUser] = useState(null);
@@ -473,20 +492,50 @@ export default function MyReviews() {
                     </div>
 
                     {notice && (
-                                <div className="mr-undo-notice">
-                                    <span>{notice}</span>
+                            <div className="mr-undo-notice">
+                                <span>{notice}</span>
 
-                                    {deletedReview && (
+                                {deletedReview && (
+                                    <button
+                                        type="button"
+                                        onClick={handleUndoDelete}
+                                        className="mr-undo-btn"
+                                    >
+                                        Undo
+                                    </button>
+                                )}
+                            </div>
+                        )}
+
+                        {/* DELETE CONFIRMATION MODAL */}
+                        {pendingDelete && (
+                            <div className="mr-overlay">
+                                <div className="mr-modal">
+                                    <h3>Delete Review?</h3>
+
+                                    <p>
+                                        Are you sure you want to delete the review for
+                                        <strong> {pendingDelete.appName}</strong>?
+                                    </p>
+
+                                    <div className="mr-modal-actions">
                                         <button
                                             type="button"
-                                            onClick={handleUndoDelete}
-                                            className="mr-undo-btn"
+                                            onClick={() => setPendingDelete(null)}
                                         >
-                                            Undo
+                                            Cancel
                                         </button>
-                                    )}
+
+                                        <button
+                                            type="button"
+                                            onClick={confirmDelete}
+                                        >
+                                            Delete
+                                        </button>
+                                    </div>
                                 </div>
-                            )}
+                            </div>
+                        )}
 
                     {reviews.length === 0 ? (
                         <div className="mr-card mr-empty">
@@ -510,6 +559,13 @@ export default function MyReviews() {
                                 (item) => item.choice === 'deny'
                             ).length;
 
+                            const exposureScore = calculateExposureScore(choices);
+                            const exposureLevel =
+                                exposureScore <= 3
+                                    ? 'Low'
+                                    : exposureScore <= 6
+                                        ? 'Medium'
+                                        : 'High';
                             const score = Number(review.score) || 0;
                             const reviewTotal = Number(review.total) || choices.length;
 
@@ -527,9 +583,19 @@ export default function MyReviews() {
                                             </div>
                                         </div>
 
-                                        <span className="mr-score">
-                                            {review.score ?? 0} / {review.total ?? choices.length}
-                                        </span>
+                                        <div className="mr-score">
+                                            <div>
+                                                Review Score: {review.score ?? 0} / {review.total ?? choices.length}
+                                            </div>
+
+                                            <div>
+                                                Exposure Score: {exposureScore}/10
+                                            </div>
+
+                                            <div>
+                                                Exposure Level: {exposureLevel}
+                                            </div>
+                                        </div>
                                     </div>
 
                                     <div className="mr-progress-track">

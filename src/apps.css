@@ -1676,7 +1676,7 @@
 }
 
 .dppe-about-hero {
-    max-width: 800px;
+    max-width: 100%;
     margin-bottom: 80px;
 }
 
@@ -1698,8 +1698,14 @@
 .dppe-about-box-grid {
     display: grid;
     grid-template-columns: 1fr 1fr;
-    gap: 20px;
-    margin-top: 40px;
+    gap: 16px;
+    max-width: 850px;
+    width: 100%;
+    margin: 40px auto 0;
+}
+
+.dppe-info-box:last-child {
+    grid-column: 1 / -1;
 }
 
 .dppe-info-box {

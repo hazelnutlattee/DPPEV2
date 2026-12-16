@@ -88,6 +88,12 @@ const css = `
     color: white;
     padding: 5px 10px;
     border-radius: 5px;
+    }
+    .card.draft-card .badge {
+    background-color: #facc15;
+    color: #713f12;
+    padding: 5px 10px;
+    border-radius: 5px;
 }
 `;
 
@@ -129,6 +135,7 @@ export default function Scenarios() {
         setTheme(savedTheme);
         document.documentElement.setAttribute('data-theme', savedTheme);
         setReviewedApps(getReviewedApps());
+        setDraftApps(getDraftApps());
     }, []);
 
     const handleThemeToggle = () => {
@@ -149,42 +156,67 @@ export default function Scenarios() {
     function getReviewedApps() {
     let list = [];
 
-    const savedUser = JSON.parse(
-        localStorage.getItem('dppe_user') || 'null'
-    );
+        try {
+            const savedUser = JSON.parse(
+                localStorage.getItem('dppe_user') || 'null'
+            );
 
-    if (!savedUser) return list;
+            if (!savedUser || !savedUser.email) return list;
 
-    const userKey = savedUser.email;
+            const userKey = savedUser.email.toLowerCase();
 
-    for (let i = 0; i < scenarios.length; i++) {
-        let saved = localStorage.getItem(
-            `reviewed_${userKey}_${scenarios[i].id}`
-        );
+            for (let i = 0; i < scenarios.length; i++) {
+                let saved = localStorage.getItem(
+                    `reviewed_${userKey}_${scenarios[i].id}`
+                );
 
-        if (saved === 'yes') {
-            list.push(String(scenarios[i].id));
+                if (saved === 'yes') {
+                    list.push(String(scenarios[i].id));
+                }
+            }
+        } catch {
+            return [];
         }
+
+        return list;
     }
+        const [reviewedApps, setReviewedApps] = useState([]);
+        const [draftApps, setDraftApps] = useState([]);
 
-    return list;
-        }
+        function getDraftApps() {
+            try {
+            const savedUser = JSON.parse(
+                localStorage.getItem('dppe_user') || 'null'
+            );
 
-    // Apps that are reviewed (loaded from localStorage)
-    const [reviewedApps, setReviewedApps] = useState([]);
+            if (!savedUser || !savedUser.email) return [];
 
-    // Get the status of a specific app
-    function getStatus(id) {
-        let status = 'Not Reviewed';
+            const userEmail = savedUser.email.toLowerCase();
+            const drafts = JSON.parse(
+                localStorage.getItem('pw_drafts') || '[]'
+            );
 
-        for (let i = 0; i < reviewedApps.length; i++) {
-            if (reviewedApps[i] === String(id)) {
-                status = 'Reviewed';
+            return drafts
+                .filter(draft => draft.userEmail === userEmail)
+                .map(draft => String(draft.appId));
+        } catch {
+            return [];
             }
         }
 
-        return status;
-    }
+        function getStatus(id) {
+            const appId = String(id);
+
+            if (reviewedApps.includes(appId)) {
+                return 'Reviewed';
+            }
+
+            if (draftApps.includes(appId)) {
+                return 'Draft';
+            }
+
+            return 'Not Reviewed';
+        }
 
     // Reset filter
     function clearFilters() {
@@ -269,7 +301,13 @@ export default function Scenarios() {
 
         cards.push(
             <div
-                className={`card ${getStatus(app.id) === 'Reviewed' ? 'reviewed-card' : ''}`}
+                className={`card ${
+                            getStatus(app.id) === 'Reviewed'
+                                ? 'reviewed-card'
+                                : getStatus(app.id) === 'Draft'
+                                ? 'draft-card'
+                                : ''
+                        }`}
                 key={app.id}>
                 <h4>{app.name}</h4>
                 <p>{app.description}</p>
@@ -376,6 +414,7 @@ export default function Scenarios() {
                 <select value={reviewFilter} onChange={(e) => setReviewFilter(e.target.value)}>
                     <option>All statuses</option>
                     <option>Reviewed</option>
+                    <option>Draft</option>
                     <option>Not Reviewed</option>
                 </select>
 
