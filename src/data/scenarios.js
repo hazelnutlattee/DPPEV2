@@ -2,6 +2,7 @@ export const scenarios = [
     {
         id: 1,
         name: 'QuizPro',
+        image:'/images/apps/quizpro.png',
         category: 'Learning',
         description: 'Practices course topics with quizzes and study reminders.',
         requested: [
@@ -19,6 +20,7 @@ export const scenarios = [
     {
         id: 2,
         name: 'Note Master',
+        image:'/images/apps/note-master.png',
         category: 'Learning',
         description: 'Scans handwritten notes and records spoken study notes.',
         requested: [
@@ -37,6 +39,7 @@ export const scenarios = [
     {
         id: 3,
         name: 'Study Space',
+        image:'/images/apps/study-space.png',
         category: 'Learning',
         description: 'Helps students find study partners nearby and plan meetups.',
         requested: [
@@ -55,6 +58,7 @@ export const scenarios = [
     {
         id: 4,
         name: 'Learn Hub',
+        image:'/images/apps/learn-hub.png',
         category: 'Learning',
         description: 'Provides online learning materials and course updates.',
         requested: [
@@ -72,6 +76,7 @@ export const scenarios = [
     {
         id: 5,
         name: 'Campus Connect',
+        image:'/images/apps/campus-connect.png',
         category: 'Campus Services',
         description: 'Shares university news, announcements, and event details.',
         requested: [
@@ -90,6 +95,7 @@ export const scenarios = [
     {
         id: 6,
         name: 'Bus Tracker',
+        image:'/images/apps/bus-tracker.png',
         category: 'Campus Services',
         description: 'Shows campus bus schedules and nearby bus stops.',
         requested: [
@@ -108,6 +114,7 @@ export const scenarios = [
     {
         id: 7,
         name: 'QR Check-In',
+        image:'/images/apps/qr-check-in.png',
         category: 'Campus Services',
         description: 'Scans QR codes to record class and event attendance.',
         requested: [
@@ -126,6 +133,7 @@ export const scenarios = [
     {
         id: 8,
         name: 'Campus Food',
+        image:'/images/apps/campus-food.png',
         category: 'Campus Services',
         description: 'Orders meals from campus food stalls for pickup or delivery.',
         requested: [
@@ -145,6 +153,7 @@ export const scenarios = [
     {
         id: 9,
         name: 'Event Buddy',
+        image:'/images/apps/event-buddy.png',
         category: 'Social Activities',
         description: 'Helps students discover events and arrange to attend together.',
         requested: [
@@ -163,6 +172,7 @@ export const scenarios = [
     {
         id: 10,
         name: 'Club Mate',
+        image:'/images/apps/club-mate.png',
         category: 'Social Activities',
         description: 'Lists campus clubs, registers members for events, and sends alerts.',
         requested: [
@@ -181,6 +191,7 @@ export const scenarios = [
     {
         id: 11,
         name: 'UniSport',
+        image:'/images/apps/unisport.png',
         category: 'Social Activities',
         description: 'Shows available sports and lets students book sports courts.',
         requested: [
@@ -200,6 +211,7 @@ export const scenarios = [
     {
         id: 12,
         name: 'Community Forum / Confession',
+        image:'/images/apps/community-forum.png',
         category: 'Social Activities',
         description: 'Lets students share opinions and receive replies from others.',
         requested: [

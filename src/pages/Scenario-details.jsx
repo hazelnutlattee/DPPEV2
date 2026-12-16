@@ -30,7 +30,7 @@ export default function ScenarioDetail({ id }) {
             app = scenarios[i];
         }
     }
-
+    const [imageFailed, setImageFailed] = useState(false);
     useEffect(() => {
         document.documentElement.setAttribute('data-theme', theme);
     }, [theme]);
@@ -56,6 +56,10 @@ export default function ScenarioDetail({ id }) {
             return null;
         }
     });
+    const isReviewed =
+    app !== null && user !== null && user.email
+        ? localStorage.getItem('reviewed_' + user.email.toLowerCase() + '_' + app.id) === 'yes'
+        : false;
 
     // Record scenario viewing activity
     useEffect(() => {
@@ -102,7 +106,7 @@ export default function ScenarioDetail({ id }) {
         }
     };
 
-    // Continue to login page
+    //  to login page
     const handleAcceptNotice = () => {
         window.location.href = '/login';
     };
@@ -205,7 +209,7 @@ export default function ScenarioDetail({ id }) {
                 <main className="dppe-section-inner dsd-main">
                     {app === null ? (
                         <section className="dsd-unknown" role="alert">
-                            <h1>⚠️ Unknown scenario ID</h1>
+                            <h1> Unknown scenario ID</h1>
                             <p>We could not find a scenario with ID "{id}".</p>
                             <div className="dppe-hero-buttons">
                                 <a className="dppe-button" href="/apps">Back to directory</a>
@@ -220,14 +224,26 @@ export default function ScenarioDetail({ id }) {
                             </nav>
 
                             <section className="dsd-header">
-                                <div className="dsd-image" role="img" aria-label={app.name + ' app icon'}>
-                                    <CategoryIcon size={72} strokeWidth={1.5} aria-hidden="true" />
+                                <div className="dsd-image">
+                                    {app.image && !imageFailed ? (
+                                        <img
+                                            src={app.image}
+                                            alt={app.name + ' app screen'}
+                                            onError={() => setImageFailed(true)}
+                                        />
+                                    ) : (
+                                        <span role="img" aria-label={app.name + ' app icon'}>
+                                            <CategoryIcon size={72} strokeWidth={1.5} aria-hidden="true" />
+                                        </span>
+                                    )}
                                 </div>
                                 <div className="dsd-info">
                                     <div className="dppe-sc-meta-row">
                                         <span className="dppe-sc-chip">{shownId}</span>
                                         <span className="dppe-sc-chip">{app.category}</span>
-                                        <span className="dppe-sc-chip">Not reviewed</span>
+                                        <span className={'dppe-sc-status-chip ' + (isReviewed ? 'dsd-status-reviewed' : 'dsd-status-pending')}>
+                                            {isReviewed ? ' Reviewed' : 'Not reviewed'}
+                                        </span>
                                     </div>
                                     <h1>{app.name}</h1>
                                     <p>Task: {app.description}</p>
