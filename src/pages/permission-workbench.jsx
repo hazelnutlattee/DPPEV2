@@ -757,70 +757,48 @@ export default function PermissionWorkbench({ id }) {
           </div>
         </main>
 
-        {/* FOOTER */}
-        <footer className="dppe-footer">
-          <div className="dppe-footer-inner">
-            <div className="dppe-footer-brand">
-              <a href="/" className="dppe-brand">
-                <span className="dppe-brand-icon">◈</span>
-                <span>
-                  DPPE
-                  <small>Digital Privacy Explorer</small>
-                </span>
-              </a>
+            {/* FOOTER */}
+            <footer className="dppe-footer">
+                <div className="dppe-footer-inner">
 
-              <p>
-                A transparency platform that explains the permission
-                requests behind everyday mobile apps — what each
-                one allows, and how risky it really is.
-              </p>
-            </div>
+                    {/* BRAND */}
+                    <div className="dppe-footer-brand">
+                        <a href="/" className="dppe-brand">
+                            <span className="dppe-brand-icon">◈</span>
+                            <span>
+                                DPPE
+                                <small>Digital Privacy Explorer</small>
+                            </span>
+                        </a>
 
-            <div className="dppe-footer-links">
-              <strong>EXPLORE</strong>
-              <a href="/">Home</a>
-              <a href="/apps">Scenario directory</a>
-              <a href="/my-reviews">My reviews</a>
-            </div>
+                        <p>
+                            Helping users understand app permissions
+                            and make informed privacy decisions.
+                        </p>
+                    </div>
 
-            <div className="dppe-footer-links">
-              <strong>LEARN</strong>
-              <a href="/about">About the project</a>
-              <a href="/about#permission-guide">Permission guide</a>
-              <a href="/about#faq">FAQs</a>
-            </div>
+                    {/* QUICK LINKS */}
+                    <div className="dppe-footer-links">
+                        <strong>QUICK LINKS</strong>
+                        <a href="/">Home</a>
+                        <a href="/apps">Scenario Directory</a>
+                        <a href="/my-reviews">My Reviews</a>
+                        <a href="/about">About & Help</a>
+                    </div>
 
-            <div className="dppe-footer-risk-levels">
-              <strong>RISK LEVELS</strong>
+                </div>
 
-              <div className="dppe-risk-item">
-                <span className="dot dot-low"></span>
-                Low — minimal exposure
-              </div>
+                {/* FOOTER BOTTOM */}
+                <div className="dppe-footer-bottom">
+                    <span>
+                        © {new Date().getFullYear()} DPPE · Digital Privacy Explorer.
+                    </span>
 
-              <div className="dppe-risk-item">
-                <span className="dot dot-moderate"></span>
-                Moderate — worth reviewing
-              </div>
-
-              <div className="dppe-risk-item">
-                <span className="dot dot-elevated"></span>
-                Elevated — limited access
-              </div>
-
-              <div className="dppe-risk-item">
-                <span className="dot dot-high"></span>
-                High — broad personal access
-              </div>
-            </div>
-          </div>
-
-          <div className="dppe-footer-bottom">
-            <span>
-              © {new Date().getFullYear()} DPPE · Digital Privacy Explorer.
-            </span>
-          </div>
-        </footer>
+                    <span>
+                        All applications shown are fictional and created for demonstration purposes.
+                    </span>
+                </div>
+            </footer>
       </div>
     </>
   );

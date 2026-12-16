@@ -1,30 +1,6 @@
 
 import { useEffect, useState } from 'react';
 
-// FAQ Data
-const faqs = [
-    {
-        q: "What is Digital Privacy Permission Explorer?",
-        a: "It is a transparency platform that breaks down the permission requests behind everyday mobile apps into plain language, so you can understand what an app can access before you install it."
-    },
-    {
-        q: "Are the applications on this site real?",
-        a: "No. Every application and scenario shown here is fictional and created solely for demonstration and educational purposes."
-    },
-    {
-        q: "How is the privacy risk level decided?",
-        a: "Risk levels are determined based on the sensitivity of the information accessed and its potential impact on user privacy. Camera, Microphone and Location are classified as High, while Notification Access is classified as Elevated."
-    },
-    {
-        q: "Why does an app ask for a permission it does not seem to use?",
-        a: "Sometimes apps request permissions for features that are not obvious, or for background processes. If the link between the permission and the app's core function is unclear, it is usually a warning sign."
-    },
-    {
-        q: "How should I decide whether to grant a permission?",
-        a: "Ask yourself: Does this app need this permission to perform its core function? If not, deny it. Choose the narrowest option (e.g., 'Only while using the app') whenever possible."
-    }
-];
-
 // Permission Types Data
 const permissionTypes = [
     {
@@ -53,13 +29,35 @@ const permissionTypes = [
     }
 ];
 
+// Exposure Weight Data
+const exposureWeights = [
+    {
+        name: 'Location',
+        weight: 3,
+        explanation: "May reveal the user's location and movements."
+    },
+    {
+        name: 'Camera',
+        weight: 3,
+        explanation: 'May expose images and videos of the user or surroundings.'
+    },
+    {
+        name: 'Microphone',
+        weight: 3,
+        explanation: 'May expose conversations and surrounding audio.'
+    },
+    {
+        name: 'Notifications',
+        weight: 1,
+        explanation: 'May expose notification content and personal information.'
+    }
+];
+
 export default function About() {
     const [user, setUser] = useState(null);
     const [theme, setTheme] = useState('light');
-    const [openFaq, setOpenFaq] = useState([]);
 
     useEffect(() => {
-        // Set page title
         document.title = 'About & Help - DPPE';
 
         // Check current login status
@@ -80,7 +78,7 @@ export default function About() {
         setTheme(savedTheme);
         document.documentElement.setAttribute('data-theme', savedTheme);
 
-        // Scroll to the requested section after the page loads
+        // Scroll to requested section after page loads
         const scrollToSection = () => {
             const sectionId = decodeURIComponent(
                 window.location.hash.substring(1)
@@ -98,10 +96,8 @@ export default function About() {
             }
         };
 
-        // Wait until the page content is rendered
         const scrollTimer = setTimeout(scrollToSection, 150);
 
-        // Also handle changes to the URL hash
         window.addEventListener('hashchange', scrollToSection);
 
         return () => {
@@ -110,15 +106,6 @@ export default function About() {
         };
     }, []);
 
-    // Toggle FAQ answer
-    const handleFaqToggle = (index) => {
-        setOpenFaq((previous) =>
-            previous.includes(index)
-                ? previous.filter((item) => item !== index)
-                : [...previous, index]
-        );
-    };
-
     // Toggle light and dark theme
     const handleThemeToggle = () => {
         const newTheme = theme === 'light' ? 'dark' : 'light';
@@ -126,6 +113,12 @@ export default function About() {
         setTheme(newTheme);
         localStorage.setItem('dppe_theme', newTheme);
         document.documentElement.setAttribute('data-theme', newTheme);
+    };
+
+    // Logout function
+    const handleLogout = () => {
+        localStorage.removeItem('dppe_user');
+        setUser(null);
     };
 
     return (
@@ -145,11 +138,8 @@ export default function About() {
 
                     <nav className="dppe-nav-links">
                         <a href="/">Home</a>
-
                         <a href="/apps">Scenario Directory</a>
-
                         <a href="/my-reviews">My Reviews</a>
-
                         <a href="/about" className="active">
                             About & Help
                         </a>
@@ -173,10 +163,7 @@ export default function About() {
                             <button
                                 type="button"
                                 className="dppe-logout-button"
-                                onClick={() => {
-                                    localStorage.removeItem('dppe_user');
-                                    setUser(null);
-                                }}
+                                onClick={handleLogout}
                             >
                                 Logout
                             </button>
@@ -234,11 +221,10 @@ export default function About() {
                                 <h3>✔ What this platform does</h3>
 
                                 <p>
-                                    Breaks every scenario into its four
-                                    permission requests, explains what
-                                    each one allows, assigns a privacy
-                                    risk level, and shows the review
-                                    status of the application.
+                                    Breaks every scenario into its permission
+                                    requests, explains what each one allows,
+                                    assigns a privacy risk level, and allows
+                                    users to evaluate their permission decisions.
                                 </p>
                             </div>
 
@@ -246,11 +232,163 @@ export default function About() {
                                 <h3>✖ What it does not do</h3>
 
                                 <p>
-                                    It does not scan your device, store
+                                    It does not scan your device, access
                                     your installed apps or read your
-                                    accounts. Every application listed
-                                    here is fictional and written for
-                                    demonstration purposes only.
+                                    personal accounts. Every application
+                                    listed here is fictional and created
+                                    for demonstration purposes only.
+                                </p>
+                            </div>
+
+                            <div className="dppe-info-box">
+                                <h3>⚠ Local Simulation Limitations</h3>
+
+                                <p>
+                                    DPPE operates as a local educational
+                                    simulation. User accounts, permission
+                                    decisions, drafts and reviews are managed
+                                    using browser localStorage. Application
+                                    scenarios are predefined within the
+                                    platform. DPPE does not connect to real
+                                    mobile applications or control actual
+                                    device permissions. Locally stored data
+                                    is limited to the current browser and
+                                    device and may be lost when browser
+                                    data is cleared.
+                                </p>
+                            </div>
+
+                        </div>
+                    </section>
+
+                    {/* SCENARIO RECOMMENDATIONS */}
+                    <section
+                        className="dppe-about-section"
+                        id="scenario-recommendations"
+                    >
+                        <div className="dppe-eyebrow-badge">
+                            SCENARIO RECOMMENDATIONS
+                        </div>
+
+                        <h2>Choosing the Right Scenario</h2>
+
+                        <p className="dppe-section-desc">
+                            DPPE provides fictional application scenarios
+                            across different categories. Users can explore
+                            scenarios based on the application's intended
+                            purpose and review whether its requested
+                            permissions are relevant to its functionality.
+                        </p>
+
+                        <div className="dppe-permission-guide-grid">
+
+                            <div className="dppe-perm-guide-card">
+                                <h3>Learning Applications</h3>
+                                <p className="dppe-pg-desc">
+                                    Explore applications designed for
+                                    learning, studying and educational
+                                    activities.
+                                </p>
+                            </div>
+
+                            <div className="dppe-perm-guide-card">
+                                <h3>Campus Services</h3>
+                                <p className="dppe-pg-desc">
+                                    Explore applications related to
+                                    campus services and student activities.
+                                </p>
+                            </div>
+
+                            <div className="dppe-perm-guide-card">
+                                <h3>Social Activities</h3>
+                                <p className="dppe-pg-desc">
+                                    Explore applications designed for
+                                    communication and social interaction.
+                                </p>
+                            </div>
+
+                        </div>
+
+                        <p className="dppe-section-desc">
+                            Users should consider whether each requested
+                            permission is necessary for the application's
+                            main purpose before deciding whether to allow
+                            or deny access.
+                        </p>
+                    </section>
+
+                    {/* HOW TO USE DPPE */}
+                    <section
+                        className="dppe-about-section"
+                        id="how-to-use"
+                    >
+                        <div className="dppe-eyebrow-badge">
+                            USER GUIDE
+                        </div>
+
+                        <h2>How to Use DPPE</h2>
+
+                        <p className="dppe-section-desc">
+                            Follow these steps to explore application
+                            scenarios, evaluate permissions and manage
+                            your reviews.
+                        </p>
+
+                        <div className="dppe-permission-guide-grid">
+
+                            <div className="dppe-perm-guide-card">
+                                <h3>Step 1: Explore Scenarios</h3>
+                                <p className="dppe-pg-desc">
+                                    Visit the Scenario Directory to browse
+                                    the available fictional applications
+                                    under Learning, Campus Services and
+                                    Social Activities.
+                                </p>
+                            </div>
+
+                            <div className="dppe-perm-guide-card">
+                                <h3>Step 2: Select an Application</h3>
+                                <p className="dppe-pg-desc">
+                                    Choose an application to view its
+                                    description, requested permissions
+                                    and permission purposes.
+                                </p>
+                            </div>
+
+                            <div className="dppe-perm-guide-card">
+                                <h3>Step 3: Make Permission Decisions</h3>
+                                <p className="dppe-pg-desc">
+                                    Open the Permission Workbench and
+                                    select Allow or Deny for each
+                                    requested permission.
+                                </p>
+                            </div>
+
+                            <div className="dppe-perm-guide-card">
+                                <h3>Step 4: Check Your Choices</h3>
+                                <p className="dppe-pg-desc">
+                                    Click Check Choices to evaluate
+                                    your permission decisions and
+                                    view the feedback and score.
+                                </p>
+                            </div>
+
+                            <div className="dppe-perm-guide-card">
+                                <h3>Step 5: Save Your Progress</h3>
+                                <p className="dppe-pg-desc">
+                                    Click Save Draft to continue your
+                                    decisions later, or Save Review
+                                    to submit your completed review.
+                                </p>
+                            </div>
+
+                            <div className="dppe-perm-guide-card">
+                                <h3>Step 6: Manage Your Reviews</h3>
+                                <p className="dppe-pg-desc">
+                                    Visit My Reviews to view, edit or
+                                    delete saved reviews. You can also
+                                    restore a recently deleted review
+                                    using the Undo option.
                                 </p>
                             </div>
 
@@ -258,7 +396,10 @@ export default function About() {
                     </section>
 
                     {/* TEAM MEMBERS & CONTRIBUTION LOG */}
-                    <section className="dppe-about-section" id="team-members">
+                    <section
+                        className="dppe-about-section"
+                        id="team-members"
+                    >
                         <div className="dppe-eyebrow-badge">
                             OUR TEAM
                         </div>
@@ -266,9 +407,10 @@ export default function About() {
                         <h2>Meet the Team</h2>
 
                         <p className="dppe-section-desc">
-                            The following table presents the student names, student IDs,
-                            assigned roles, and individual contribution logs of each
-                            team member involved in developing DPPE.
+                            The following table presents the student names,
+                            student IDs, assigned roles, and individual
+                            contribution logs of each team member involved
+                            in developing DPPE.
                         </p>
 
                         <div className="dppe-team-table-wrapper">
@@ -290,10 +432,12 @@ export default function About() {
                                         <td>2026123829</td>
                                         <td>Project Manager & Frontend Logic Developer</td>
                                         <td>
-                                            Planned and coordinated project development,
-                                            distributed tasks among team members, monitored
-                                            project progress, developed frontend logic,
-                                            and managed page routing and navigation.
+                                            Planned and coordinated project
+                                            development, distributed tasks
+                                            among team members, monitored
+                                            project progress, developed
+                                            frontend logic, and managed
+                                            page routing and navigation.
                                         </td>
                                     </tr>
 
@@ -303,10 +447,12 @@ export default function About() {
                                         <td>2026124549</td>
                                         <td>Application Logic & Functionality Developer</td>
                                         <td>
-                                            Implemented localStorage functionality, developed
-                                            data storage and retrieval functions, managed
-                                            application information, and supported
-                                            application functionality.
+                                            Implemented localStorage
+                                            functionality, developed data
+                                            storage and retrieval functions,
+                                            managed application information,
+                                            and supported application
+                                            functionality.
                                         </td>
                                     </tr>
 
@@ -316,10 +462,12 @@ export default function About() {
                                         <td>2026132507</td>
                                         <td>Frontend Developer & UI/UX Designer</td>
                                         <td>
-                                            Designed the website interface and visual theme,
-                                            developed the Home, About and Help sections,
-                                            created shared navigation and footer components,
-                                            and maintained consistent website styling and
+                                            Designed the website interface
+                                            and visual theme, developed the
+                                            Home, About and Help sections,
+                                            created shared navigation and
+                                            footer components, and maintained
+                                            consistent website styling and
                                             user experience.
                                         </td>
                                     </tr>
@@ -330,11 +478,12 @@ export default function About() {
                                         <td>2026122285</td>
                                         <td>Frontend Developer (Interactive Features & Functionality)</td>
                                         <td>
-                                            Developed interactive permission selection
-                                            controls, implemented Allow and Deny options,
-                                            created permission validation, developed
-                                            review submission functionality, and managed
-                                            review history features.
+                                            Developed interactive permission
+                                            selection controls, implemented
+                                            Allow and Deny options, created
+                                            permission validation, developed
+                                            review submission functionality,
+                                            and managed review history features.
                                         </td>
                                     </tr>
                                 </tbody>
@@ -342,12 +491,11 @@ export default function About() {
                         </div>
                     </section>
 
-                     {/* TECHNOLOGY CREDITS */}
+                    {/* TECHNOLOGY CREDITS */}
                     <section
                         className="dppe-about-section"
                         id="credits"
                     >
-
                         <div className="dppe-eyebrow-badge">
                             TECHNOLOGY CREDITS
                         </div>
@@ -365,28 +513,31 @@ export default function About() {
                                 <div className="dppe-credit-icon">⚛️</div>
                                 <h3>React</h3>
                                 <p>Frontend Library</p>
+                                <p>Version: 19.3.1</p>
                             </div>
 
                             <div className="dppe-credit-card">
                                 <div className="dppe-credit-icon">📜</div>
-                                <h3>JavaScript</h3>
-                                <p>Programming Language</p>
+                                <h3>React DOM</h3>
+                                <p>React Rendering Library</p>
+                                <p>Version: 19.3.1</p>
                             </div>
 
                             <div className="dppe-credit-card">
                                 <div className="dppe-credit-icon">⚡</div>
                                 <h3>Vite</h3>
                                 <p>Build Tool & Development Server</p>
+                                <p>Version: 8.4.0</p>
                             </div>
 
                             <div className="dppe-credit-card">
                                 <div className="dppe-credit-icon">🎨</div>
                                 <h3>Tailwind CSS</h3>
                                 <p>CSS Framework</p>
+                                <p>Version: 4.3.5</p>
                             </div>
 
                         </div>
-
                     </section>
 
                     {/* INDICATOR RULES */}
@@ -394,7 +545,6 @@ export default function About() {
                         className="dppe-about-section"
                         id="indicator-rules"
                     >
-
                         <div className="dppe-eyebrow-badge">
                             INDICATOR RULES
                         </div>
@@ -402,18 +552,16 @@ export default function About() {
                         <h2>Understanding Risk Indicators</h2>
 
                         <p className="dppe-section-desc">
-                            Each permission is assigned a risk level based on
-                            the sensitivity of the information it can access
-                            and its potential impact on user privacy.
+                            Each permission is assigned a risk level based
+                            on the sensitivity of the information it can
+                            access and its potential impact on user privacy.
                         </p>
 
                         <div className="dppe-permission-guide-grid">
 
-                            {/* LOW RISK */}
                             <div className="dppe-perm-guide-card">
                                 <div className="dppe-pg-header">
                                     <h3>Low Risk</h3>
-
                                     <span className="dppe-pg-badge bg-low">
                                         Low
                                     </span>
@@ -429,11 +577,9 @@ export default function About() {
                                 </div>
                             </div>
 
-                            {/* MODERATE RISK */}
                             <div className="dppe-perm-guide-card">
                                 <div className="dppe-pg-header">
                                     <h3>Moderate Risk</h3>
-
                                     <span className="dppe-pg-badge bg-moderate">
                                         Moderate
                                     </span>
@@ -450,11 +596,9 @@ export default function About() {
                                 </div>
                             </div>
 
-                            {/* ELEVATED RISK */}
                             <div className="dppe-perm-guide-card">
                                 <div className="dppe-pg-header">
                                     <h3>Elevated Risk</h3>
-
                                     <span className="dppe-pg-badge bg-elevated">
                                         Elevated
                                     </span>
@@ -471,11 +615,9 @@ export default function About() {
                                 </div>
                             </div>
 
-                            {/* HIGH RISK */}
                             <div className="dppe-perm-guide-card">
                                 <div className="dppe-pg-header">
                                     <h3>High Risk</h3>
-
                                     <span className="dppe-pg-badge bg-high">
                                         High
                                     </span>
@@ -495,12 +637,57 @@ export default function About() {
                         </div>
                     </section>
 
+                    {/* EXPOSURE WEIGHTS */}
+                    <section
+                        className="dppe-about-section"
+                        id="exposure-weights"
+                    >
+                        <div className="dppe-eyebrow-badge">
+                            EXPOSURE WEIGHTS
+                        </div>
+
+                        <h2>Understanding Exposure Weights</h2>
+
+                        <p className="dppe-section-desc">
+                            Each permission is assigned an exposure weight
+                            based on its potential impact on user privacy.
+                            Higher weights contribute more to the overall
+                            exposure score.
+                        </p>
+
+                        <div className="dppe-team-table-wrapper">
+                            <table className="dppe-team-table">
+                                <thead>
+                                    <tr>
+                                        <th>Permission</th>
+                                        <th>Exposure Weight</th>
+                                        <th>Explanation</th>
+                                    </tr>
+                                </thead>
+
+                                <tbody>
+                                    {exposureWeights.map((item) => (
+                                        <tr key={item.name}>
+                                            <td>{item.name}</td>
+                                            <td>{item.weight}</td>
+                                            <td>{item.explanation}</td>
+                                        </tr>
+                                    ))}
+                                </tbody>
+                            </table>
+                        </div>
+
+                        <p className="dppe-section-desc">
+                            The maximum combined exposure weight is
+                            10 points when all four permissions are requested.
+                        </p>
+                    </section>
+
                     {/* PERMISSION GUIDE */}
                     <section
                         className="dppe-about-section"
                         id="permission-guide"
                     >
-
                         <div className="dppe-eyebrow-badge">
                             PERMISSION GUIDE
                         </div>
@@ -508,16 +695,16 @@ export default function About() {
                         <h2>Four Key Permission Types</h2>
 
                         <p className="dppe-section-desc">
-                            Explore four important permissions that may affect
-                            your privacy when using mobile applications.
+                            Explore four important permissions that may
+                            affect your privacy when using mobile applications.
                         </p>
 
                         <div className="dppe-permission-guide-grid">
 
-                            {permissionTypes.map((perm, idx) => (
+                            {permissionTypes.map((perm) => (
                                 <div
                                     className="dppe-perm-guide-card"
-                                    key={idx}
+                                    key={perm.name}
                                 >
                                     <div className="dppe-pg-header">
 
@@ -549,84 +736,90 @@ export default function About() {
                         </div>
                     </section>
 
-                    {/* FREQUENTLY ASKED QUESTIONS */}
+                    {/* REVIEW MANAGEMENT GUIDE */}
                     <section
                         className="dppe-about-section"
-                        id="faq"
-                        style={{
-                            maxWidth: '800px',
-                            margin: '0 auto'
-                        }}
+                        id="review-management"
                     >
-
                         <div className="dppe-eyebrow-badge">
-                            HELP CENTRE
+                            REVIEW MANAGEMENT
                         </div>
 
-                        <h2>Frequently Asked Questions</h2>
+                        <h2>Managing Your Reviews</h2>
 
-                        <div className="dppe-faq-list">
+                        <p className="dppe-section-desc">
+                            DPPE allows users to save their progress,
+                            submit completed permission reviews and
+                            manage their saved reviews.
+                        </p>
 
-                            {faqs.map((faq, index) => {
-                                const isOpen = openFaq.includes(index);
+                        <div className="dppe-permission-guide-grid">
 
-                                return (
-                                    <div
-                                        className="dppe-faq-item"
-                                        key={index}
-                                    >
+                            <div className="dppe-perm-guide-card">
+                                <h3>Draft State</h3>
+                                <p className="dppe-pg-desc">
+                                    Users can save their permission choices
+                                    as a draft before completing the review.
+                                    Drafts are stored in the browser's local
+                                    storage and associated with the user's
+                                    email and selected application. When
+                                    users reopen the same application,
+                                    they can continue from their previously
+                                    saved decisions.
+                                </p>
+                            </div>
 
-                                        <button
-                                            type="button"
-                                            className="dppe-faq-question"
-                                            onClick={() => handleFaqToggle(index)}
-                                            aria-expanded={isOpen}
-                                            style={{
-                                                width: '100%',
-                                                textAlign: 'left',
-                                                cursor: 'pointer',
-                                                background: 'transparent',
-                                                border: 'none',
-                                                color: 'inherit',
-                                                display: 'flex',
-                                                justifyContent: 'space-between',
-                                                alignItems: 'center',
-                                                gap: '12px'
-                                            }}
-                                        >
-                                            <span>
-                                                <strong>
-                                                    {String(index + 1).padStart(2, '0')}.
-                                                </strong>
-                                                {' '}{faq.q}
-                                            </span>
+                            <div className="dppe-perm-guide-card">
+                                <h3>Saved State</h3>
+                                <p className="dppe-pg-desc">
+                                    Once all required permissions have been
+                                    selected, users can click Save Review
+                                    to submit their completed review.
+                                    The saved review includes permission
+                                    decisions, score and submission date.
+                                    Users can access their submitted
+                                    reviews through My Reviews.
+                                </p>
+                            </div>
 
-                                            <span>
-                                                {isOpen ? '−' : '+'}
-                                            </span>
-                                        </button>
+                            <div className="dppe-perm-guide-card">
+                                <h3>Editing a Review</h3>
+                                <p className="dppe-pg-desc">
+                                    Users can edit an existing saved review
+                                    by changing the Allow or Deny selections.
+                                    After clicking Save Changes, the updated
+                                    permission decisions and review score
+                                    are saved.
+                                </p>
+                            </div>
 
-                                        {isOpen && (
-                                            <div
-                                                className="dppe-faq-answer open"
-                                                style={{
-                                                    display: 'block',
-                                                    maxHeight: 'none',
-                                                    height: 'auto',
-                                                    opacity: 1,
-                                                    overflow: 'visible',
-                                                    padding: '0 18px 18px 18px'
-                                                }}
-                                            >
-                                                <p>{faq.a}</p>
-                                            </div>
-                                        )}
+                            <div className="dppe-perm-guide-card">
+                                <h3>Deleting a Review</h3>
+                                <p className="dppe-pg-desc">
+                                    Users can delete a saved review by
+                                    selecting Delete and confirming
+                                    the action. The review will be removed
+                                    from their saved review list.
+                                </p>
+                            </div>
 
-                                    </div>
-                                );
-                            })}
+                            <div className="dppe-perm-guide-card">
+                                <h3>Undo Delete</h3>
+                                <p className="dppe-pg-desc">
+                                    If a review is deleted accidentally,
+                                    users can restore the recently deleted
+                                    review by selecting the Undo option
+                                    displayed after deletion.
+                                </p>
+                            </div>
 
                         </div>
+
+                        <p className="dppe-section-desc">
+                            Drafts are separate from submitted reviews.
+                            Saving a completed review automatically removes
+                            the corresponding draft for that application.
+                        </p>
                     </section>
 
                 </div>
@@ -636,7 +829,7 @@ export default function About() {
             <footer className="dppe-footer">
                 <div className="dppe-footer-inner">
 
-                    {/* Column 1: Brand & Description */}
+                    {/* BRAND */}
                     <div className="dppe-footer-brand">
                         <a href="/" className="dppe-brand">
                             <span className="dppe-brand-icon">◈</span>
@@ -647,65 +840,23 @@ export default function About() {
                         </a>
 
                         <p>
-                            A transparency platform that explains the permission
-                            requests behind everyday mobile apps — what each
-                            one allows, and how risky it really is.
+                            Helping users understand app permissions
+                            and make informed privacy decisions.
                         </p>
                     </div>
 
-                    {/* Column 2: Explore */}
+                    {/* QUICK LINKS */}
                     <div className="dppe-footer-links">
-                        <strong>EXPLORE</strong>
+                        <strong>QUICK LINKS</strong>
                         <a href="/">Home</a>
-                        <a href="/apps">Scenario directory</a>
-                        <a href="/my-reviews">My reviews</a>
-                    </div>
-
-                    {/* Column 3: Learn */}
-                    <div className="dppe-footer-links">
-                        <strong>LEARN</strong>
-
-                        <a href="/about">
-                            About the project
-                        </a>
-
-                        <a href="/about#permission-guide">
-                            Permission guide
-                        </a>
-
-                        <a href="/about#faq">
-                            FAQs
-                        </a>
-                    </div>
-
-                    {/* Column 4: Risk Levels */}
-                    <div className="dppe-footer-risk-levels">
-                        <strong>RISK LEVELS</strong>
-
-                        <div className="dppe-risk-item">
-                            <span className="dot dot-low"></span>
-                            Low — minimal exposure
-                        </div>
-
-                        <div className="dppe-risk-item">
-                            <span className="dot dot-moderate"></span>
-                            Moderate — worth reviewing
-                        </div>
-
-                        <div className="dppe-risk-item">
-                            <span className="dot dot-elevated"></span>
-                            Elevated — limited access
-                        </div>
-
-                        <div className="dppe-risk-item">
-                            <span className="dot dot-high"></span>
-                            High — broad personal access
-                        </div>
+                        <a href="/apps">Scenario Directory</a>
+                        <a href="/my-reviews">My Reviews</a>
+                        <a href="/about">About & Help</a>
                     </div>
 
                 </div>
 
-                {/* Bottom Section */}
+                {/* FOOTER BOTTOM */}
                 <div className="dppe-footer-bottom">
                     <span>
                         © {new Date().getFullYear()} DPPE · Digital Privacy Explorer.
@@ -716,7 +867,6 @@ export default function About() {
                     </span>
                 </div>
             </footer>
-
-        </div>
-    );
-}
+            </div>
+            );
+            }

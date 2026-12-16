@@ -288,79 +288,48 @@ export default function ScenarioDetail({ id }) {
                     )}
                 </main>
 
-                <footer className="dppe-footer">
-                    <div className="dppe-footer-inner">
+            {/* FOOTER */}
+            <footer className="dppe-footer">
+                <div className="dppe-footer-inner">
 
-                        {/* BRAND & DESCRIPTION */}
-                        <div className="dppe-footer-brand">
+                    {/* BRAND */}
+                    <div className="dppe-footer-brand">
+                        <a href="/" className="dppe-brand">
+                            <span className="dppe-brand-icon">◈</span>
+                            <span>
+                                DPPE
+                                <small>Digital Privacy Explorer</small>
+                            </span>
+                        </a>
 
-                            <a href="/" className="dppe-brand">
-                                <span className="dppe-brand-icon">◈</span>
-                                <span>
-                                    DPPE
-                                    <small>Digital Privacy Explorer</small>
-                                </span>
-                            </a>
-
-                            <p>
-                                A transparency platform that explains the permission
-                                requests behind everyday mobile apps — what each
-                                one allows, and how risky it really is.
-                            </p>
-
-                        </div>
-
-                        {/* EXPLORE */}
-                        <div className="dppe-footer-links">
-                            <strong>EXPLORE</strong>
-                            <a href="/">Home</a>
-                            <a href="/apps">Scenario directory</a>
-                            <a href="/my-reviews">My reviews</a>
-                        </div>
-
-                        {/* LEARN */}
-                        <div className="dppe-footer-links">
-                            <strong>LEARN</strong>
-                            <a href="/about">About the project</a>
-                            <a href="/about#permission-guide">Permission guide</a>
-                            <a href="/about#faq">FAQs</a>
-                        </div>
-
-                        {/* RISK LEVELS */}
-                        <div className="dppe-footer-risk-levels">
-                            <strong>RISK LEVELS</strong>
-
-                            <div className="dppe-risk-item">
-                                <span className="dot dot-low"></span>
-                                Low — minimal exposure
-                            </div>
-
-                            <div className="dppe-risk-item">
-                                <span className="dot dot-moderate"></span>
-                                Moderate — worth reviewing
-                            </div>
-
-                            <div className="dppe-risk-item">
-                                <span className="dot dot-elevated"></span>
-                                Elevated — limited access
-                            </div>
-
-                            <div className="dppe-risk-item">
-                                <span className="dot dot-high"></span>
-                                High — broad personal access
-                            </div>
-                        </div>
-
+                        <p>
+                            Helping users understand app permissions
+                            and make informed privacy decisions.
+                        </p>
                     </div>
 
-                    {/* FOOTER BOTTOM */}
-                    <div className="dppe-footer-bottom">
-                        <span>
-                            © {new Date().getFullYear()} DPPE · Digital Privacy Explorer.
-                        </span>
+                    {/* QUICK LINKS */}
+                    <div className="dppe-footer-links">
+                        <strong>QUICK LINKS</strong>
+                        <a href="/">Home</a>
+                        <a href="/apps">Scenario Directory</a>
+                        <a href="/my-reviews">My Reviews</a>
+                        <a href="/about">About & Help</a>
                     </div>
 
-                </footer>
+                </div>
+
+                {/* FOOTER BOTTOM */}
+                <div className="dppe-footer-bottom">
+                    <span>
+                        © {new Date().getFullYear()} DPPE · Digital Privacy Explorer.
+                    </span>
+
+                    <span>
+                        All applications shown are fictional and created for demonstration purposes.
+                    </span>
+                </div>
+            </footer>
             </div>
         </>
     );

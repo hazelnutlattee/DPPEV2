@@ -487,14 +487,29 @@
 .mr-page .dppe-footer {
     background: #ffffff;
     color: #475569;
-    padding: 48px 28px 0;
+    padding: 28px 0 0;
     border-top: 1px solid #e2e8f0;
     transition: background .25s ease, color .25s ease;
 }
 
+.mr-page .dppe-footer-inner {
+    width: min(1160px, calc(100% - 48px));
+    margin: auto;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 30px;
+    padding-bottom: 25px;
+}
+
+/* FOOTER BRAND */
+.mr-page .dppe-footer-brand {
+    flex: 1;
+}
+
 .mr-page .dppe-footer-brand .dppe-brand {
     color: #172554;
-    margin-bottom: 17px;
+    margin-bottom: 0;
 }
 
 .mr-page .dppe-footer-brand .dppe-brand small {
@@ -503,63 +518,55 @@
 
 .mr-page .dppe-footer-brand p {
     color: #64748b;
-    font-size: 13px;
-    line-height: 1.8;
-    max-width: 310px;
-}
-
-.mr-page .dppe-footer-links,
-.mr-page .dppe-footer-risk-levels {
-    display: flex;
-    flex-direction: column;
-    gap: 13px;
-}
-
-.mr-page .dppe-footer-links strong,
-.mr-page .dppe-footer-risk-levels strong {
-    color: #172554;
     font-size: 12px;
+    line-height: 1.6;
+    max-width: 300px;
+    margin: 8px 0 0;
+}
+
+/* QUICK LINKS - HORIZONTAL */
+.mr-page .dppe-footer-links {
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 24px;
+}
+
+.mr-page .dppe-footer-links strong {
+    color: #172554;
+    font-size: 11px;
+    font-weight: 700;
     letter-spacing: 1px;
-    margin-bottom: 5px;
+    white-space: nowrap;
 }
 
 .mr-page .dppe-footer-links a {
     color: #64748b;
     text-decoration: none;
-    font-size: 13px;
+    font-size: 12px;
+    font-weight: 500;
+    white-space: nowrap;
+    transition: color .25s ease;
 }
 
-.mr-page .dppe-footer-links a:hover {
+.mr-page .dppe-footer-links a:hover,
+.mr-page .dppe-footer-links a.active-link {
     color: #2563eb;
 }
 
-.mr-page .dppe-risk-item {
-    display: flex;
-    align-items: center;
-    gap: 9px;
-    color: #64748b;
-    font-size: 12px;
-}
-
-.mr-page .dot {
-    width: 8px;
-    height: 8px;
-    border-radius: 50%;
-    flex-shrink: 0;
-}
-
-.mr-page .dot-low { background: #22c55e; }
-.mr-page .dot-moderate { background: #eab308; }
-.mr-page .dot-elevated { background: #f97316; }
-.mr-page .dot-high { background: #ef4444; }
-
+/* FOOTER BOTTOM */
 .mr-page .dppe-footer-bottom {
-    max-width: 1250px;
+    width: min(1160px, calc(100% - 48px));
     margin: auto;
     border-top: 1px solid #e2e8f0;
-    padding: 20px 0;
+    padding: 15px 0;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 15px;
     color: #64748b;
-    font-size: 12px;
+    font-size: 11px;
 }
 
 /* DARK MODE */
@@ -578,18 +585,17 @@
     color: #94a3b8;
 }
 
-.mr-dark .dppe-footer-links strong,
-.mr-dark .dppe-footer-risk-levels strong {
+.mr-dark .dppe-footer-links strong {
     color: #ffffff;
 }
 
-.mr-dark .dppe-footer-links a,
-.mr-dark .mr-risk-item {
+.mr-dark .dppe-footer-links a {
     color: #94a3b8;
 }
 
-.mr-dark .dppe-footer-links a:hover {
-    color: #ffffff;
+.mr-dark .dppe-footer-links a:hover,
+.mr-dark .dppe-footer-links a.active-link {
+    color: #83a8ff;
 }
 
 .mr-dark .dppe-footer-bottom {
@@ -609,23 +615,18 @@
         display: none;
     }
 
-    .mr-page .dppe-footer-inner {
-        grid-template-columns: repeat(2, 1fr);
-    }
-
     .mr-summary {
         grid-template-columns: repeat(2, minmax(0, 1fr));
     }
-}
 
-@media (min-width: 1001px) {
     .mr-page .dppe-footer-inner {
-        max-width: 1250px;
-        margin: auto;
-        display: grid;
-        grid-template-columns: 1.5fr 1fr 1fr 1.3fr;
-        gap: 35px;
-        padding-bottom: 38px;
+        flex-wrap: wrap;
+        align-items: flex-start;
+        gap: 22px;
+    }
+
+    .mr-page .dppe-footer-links {
+        gap: 14px 20px;
     }
 }
 
@@ -652,7 +653,20 @@
     }
 
     .mr-page .dppe-footer-inner {
-        grid-template-columns: 1fr;
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 20px;
+    }
+
+    .mr-page .dppe-footer-links {
+        flex-wrap: wrap;
+        gap: 13px 18px;
+    }
+
+    .mr-page .dppe-footer-bottom {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 8px;
     }
 
     .mr-card {
@@ -692,4 +706,3 @@
 .mr-undo-btn:hover {
     background: #1d4ed8;
 }
-

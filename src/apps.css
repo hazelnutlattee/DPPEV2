@@ -1053,12 +1053,13 @@
     transform: translateY(-2px);
 }
 
+
 /* =========================================
-   FOOTER 
+   FOOTER
 ========================================= */
 
 .dppe-footer {
-    padding: 60px 0 0;
+    padding: 28px 0 0;
     border-top: 1px solid #eaf0f7;
     background: #f8fafc;
 }
@@ -1066,51 +1067,81 @@
 .dppe-footer-inner {
     width: min(1160px, calc(100% - 48px));
     margin: auto;
-    display: grid;
-    grid-template-columns: 2.5fr 1fr 1.2fr 1.5fr; 
-    gap: 40px;
-    padding-bottom: 45px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 30px;
+    padding-bottom: 25px;
+}
+
+/* FOOTER BRAND */
+
+.dppe-footer-brand {
+    flex: 1;
 }
 
 .dppe-footer-brand p {
-    max-width: 310px;
-    margin: 17px 0 0;
+    max-width: 300px;
+    margin: 8px 0 0;
     color: #64748b;
-    font-size: 13px;
-    line-height: 1.8;
+    font-size: 12px;
+    line-height: 1.6;
 }
 
-.dppe-footer-links strong,
-.dppe-footer-risk-levels strong {
-    display: block;
-    margin-bottom: 20px;
+/* QUICK LINKS */
+
+.dppe-footer-links {
+    display: flex;
+    align-items: center;
+    gap: 24px;
+}
+
+.dppe-footer-links strong {
     color: #0f172a;
     font-size: 11px;
     font-weight: 700;
     letter-spacing: 1px;
+    white-space: nowrap;
 }
-
-.dppe-footer-links {
-    display: flex;
-    flex-direction: column;
-    align-items: flex-start;
-    gap: 14px;
-}
-
 
 .dppe-footer-links a {
     display: inline-block;
     color: #64748b;
-    font-size: 13px;
+    font-size: 12px;
     font-weight: 500;
     text-decoration: none;
-    transition: all 0.25s ease;
+    white-space: nowrap;
+    transition: color 0.25s ease;
 }
 
 .dppe-footer-links a:hover,
 .dppe-footer-links a.active-link {
     color: #3269e8;
-    transform: translateX(4px);
+}
+
+/* FOOTER BOTTOM */
+
+.dppe-footer-bottom {
+    width: min(1160px, calc(100% - 48px));
+    margin: auto;
+    padding: 15px 0;
+    border-top: 1px solid #e2e8f0;
+    display: flex;
+    justify-content: space-between;
+    gap: 15px;
+    color: #94a3b8;
+    font-size: 11px;
+}
+
+/* DARK MODE */
+
+:root[data-theme="dark"] .dppe-footer {
+    background: #111827;
+    border-top-color: #263449;
+}
+
+:root[data-theme="dark"] .dppe-footer-links strong {
+    color: #f1f5f9;
 }
 
 :root[data-theme="dark"] .dppe-footer-links a {
@@ -1120,7 +1151,35 @@
 :root[data-theme="dark"] .dppe-footer-links a:hover,
 :root[data-theme="dark"] .dppe-footer-links a.active-link {
     color: #83a8ff;
-    transform: translateX(4px);
+}
+
+:root[data-theme="dark"] .dppe-footer-brand p {
+    color: #aab6ca;
+}
+
+:root[data-theme="dark"] .dppe-footer-bottom {
+    border-top-color: #263449;
+    color: #94a3b8;
+}
+
+/* RESPONSIVE */
+
+@media (max-width: 768px) {
+    .dppe-footer-inner {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 22px;
+    }
+
+    .dppe-footer-links {
+        flex-wrap: wrap;
+        gap: 14px 20px;
+    }
+
+    .dppe-footer-bottom {
+        flex-direction: column;
+        gap: 8px;
+    }
 }
 
 .dppe-risk-item {
@@ -2156,4 +2215,92 @@
 .dppe-logout-button:focus-visible {
     outline: 2px solid #3269e8;
     outline-offset: 3px;
+}
+
+/* =========================================
+   ABOUT & HELP PAGE - CARD LAYOUT
+========================================= */
+
+/* About & Help: 2 cards on top, 1 full-width card below
+   so there is no empty space on the right */
+.dppe-about-box-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+.dppe-about-box-grid > :nth-child(3) {
+    grid-column: 1 / -1;
+    width: 100%;
+    justify-self: stretch;
+}
+
+/* Scenario Recommendations: 3 cards in one row */
+#scenario-recommendations .dppe-permission-guide-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+
+/* Review Management: 3 cards on the first row,
+   2 cards centered together on the second row */
+#review-management .dppe-permission-guide-grid {
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+}
+
+#review-management .dppe-perm-guide-card {
+    grid-column: span 2;
+}
+
+#review-management .dppe-perm-guide-card:nth-child(4) {
+    grid-column: 2 / span 2;
+}
+
+#review-management .dppe-perm-guide-card:nth-child(5) {
+    grid-column: 4 / span 2;
+}
+
+#review-management .dppe-perm-guide-card h3 {
+    font-weight: 700;
+}
+
+/* Tablet */
+@media (max-width: 900px) {
+    .dppe-about-box-grid,
+    #scenario-recommendations .dppe-permission-guide-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    #review-management .dppe-permission-guide-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    #review-management .dppe-perm-guide-card,
+    #review-management .dppe-perm-guide-card:nth-child(4),
+    #review-management .dppe-perm-guide-card:nth-child(5) {
+        grid-column: auto;
+    }
+
+    #review-management .dppe-perm-guide-card:nth-child(5) {
+        grid-column: 1 / -1;
+        width: calc(50% - 10px);
+        justify-self: center;
+    }
+}
+
+/* Mobile */
+@media (max-width: 600px) {
+    .dppe-about-box-grid,
+    #scenario-recommendations .dppe-permission-guide-grid,
+    #review-management .dppe-permission-guide-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .dppe-about-box-grid > :nth-child(3) {
+        grid-column: 1;
+        width: 100%;
+    }
+
+    #review-management .dppe-perm-guide-card,
+    #review-management .dppe-perm-guide-card:nth-child(4),
+    #review-management .dppe-perm-guide-card:nth-child(5) {
+        grid-column: 1;
+        width: 100%;
+    }
 }
