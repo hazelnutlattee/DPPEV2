@@ -1,33 +1,28 @@
+
 import { useEffect, useState } from 'react';
 import { scenarios } from '../data/scenarios';
 import '../myReview.css';
 
 const STORAGE_KEY = 'pw_reviews';
 
-
-function loadReviews(userEmail) {
+function loadReviews() {
     try {
         const raw = localStorage.getItem(STORAGE_KEY);
         const parsed = raw ? JSON.parse(raw) : [];
 
-        if (!Array.isArray(parsed) || !userEmail) {
+        if (!Array.isArray(parsed)) {
             return [];
         }
 
-        const userReviews = parsed.filter(
-            (review) =>
-                review.userEmail?.toLowerCase() === userEmail.toLowerCase()
-        );
-
         // Sort newest review first
-        userReviews.sort(
+        parsed.sort(
             (a, b) => Number(b.id) - Number(a.id)
         );
 
         // Keep only the latest review for each app
         const latestReviews = new Map();
 
-        userReviews.forEach((review) => {
+        parsed.forEach((review) => {
             const appKey = (review.appName || 'Unnamed App')
                 .replace(/\s+/g, ' ')
                 .trim()
@@ -44,7 +39,6 @@ function loadReviews(userEmail) {
         return [];
     }
 }
-
 
 function storeReviews(reviews) {
     try {
@@ -73,10 +67,9 @@ function calculateExposureScore(choices) {
         return total;
     }, 0);
 }
+
 export default function MyReviews() {
     const [reviews, setReviews] = useState([]);
-    const [user, setUser] = useState(null);
-    const [showNotice, setShowNotice] = useState(false);
     const [theme, setTheme] = useState('light');
 
     const [editingId, setEditingId] = useState(null);
@@ -85,46 +78,17 @@ export default function MyReviews() {
     const [pendingDelete, setPendingDelete] = useState(null);
     const [deletedReview, setDeletedReview] = useState(null);
     const [notice, setNotice] = useState('');
-    
+
     useEffect(() => {
         document.title = 'My Reviews - DPPE';
 
-        const savedUser = localStorage.getItem('dppe_user');
-
-        if (savedUser) {
-            try {
-                const parsedUser = JSON.parse(savedUser);
-
-                if (parsedUser) {
-                    setUser(parsedUser);
-                    setReviews(loadReviews(parsedUser.email));
-                    setShowNotice(false);
-                } else {
-                    localStorage.removeItem('dppe_user');
-                    setUser(null);
-                    setReviews([]);
-                    setShowNotice(true);
-                }
-            } catch {
-                localStorage.removeItem('dppe_user');
-                setUser(null);
-                setReviews([]);
-                setShowNotice(true);
-            }
-        } else {
-            setUser(null);
-            setReviews([]);
-            setShowNotice(true);
-        }
+        // Load all saved reviews
+        setReviews(loadReviews());
 
         const savedTheme = localStorage.getItem('dppe_theme') || 'light';
         setTheme(savedTheme);
         document.documentElement.setAttribute('data-theme', savedTheme);
     }, []);
-
-    const handleAcceptNotice = () => {
-        window.location.href = '/login';
-    };
 
     const handleThemeToggle = () => {
         const newTheme = theme === 'light' ? 'dark' : 'light';
@@ -134,168 +98,161 @@ export default function MyReviews() {
         document.documentElement.setAttribute('data-theme', newTheme);
     };
 
-        function startEdit(review) {
-                setEditingId(review.id);
+    function startEdit(review) {
+        setEditingId(review.id);
 
-                const choices = {};
+        const choices = {};
 
-                (Array.isArray(review.choices) ? review.choices : []).forEach((item) => {
-                    choices[item.label] = item.choice;
-                });
+        (Array.isArray(review.choices) ? review.choices : []).forEach((item) => {
+            choices[item.label] = item.choice;
+        });
 
-                setEditChoices(choices);
-                setExpandedId(review.id);
-                setNotice('');
-            }
+        setEditChoices(choices);
+        setExpandedId(review.id);
+        setNotice('');
+    }
 
-            function handleEditChoice(label, value) {
-                setEditChoices((previous) => ({
-                    ...previous,
-                    [label]: value,
-                }));
-            }
+    function handleEditChoice(label, value) {
+        setEditChoices((previous) => ({
+            ...previous,
+            [label]: value,
+        }));
+    }
 
-    
-        function saveEdit(review) {
-            const originalChoices = Array.isArray(review.choices)
-                ? review.choices
-                : [];
+    function saveEdit(review) {
+        const originalChoices = Array.isArray(review.choices)
+            ? review.choices
+            : [];
 
+        const app = scenarios.find(
+            (item) => item.name === review.appName
+        );
+
+        if (!app) {
+            setNotice('Unable to find app requirements.');
+            return;
+        }
+
+        const updatedChoices = originalChoices.map((item) => {
+            const requirement = app.requested.find(
+                (permission) => permission.permission === item.label
+            );
+
+            const expectedChoice = requirement?.recommended
+                ? 'allow'
+                : 'deny';
+
+            const selectedChoice = (
+                editChoices[item.label] || item.choice
+            ).toLowerCase();
+
+            return {
+                ...item,
+                choice: selectedChoice,
+                correct: selectedChoice === expectedChoice,
+            };
+        });
+
+        const updatedScore = updatedChoices.filter(
+            (item) => item.correct
+        ).length;
+
+        const updatedReview = {
+            ...review,
+            choices: updatedChoices,
+            score: updatedScore,
+            total: updatedChoices.length,
+        };
+
+        const allReviews = JSON.parse(
+            localStorage.getItem(STORAGE_KEY) || '[]'
+        );
+
+        const updatedAllReviews = allReviews.map((item) =>
+            item.id === review.id
+                ? updatedReview
+                : item
+        );
+
+        storeReviews(updatedAllReviews);
+
+        const next = reviews.map((item) =>
+            item.id === review.id ? updatedReview : item
+        );
+
+        setReviews(next);
+        setEditingId(null);
+        setNotice('Review and score updated successfully.');
+    }
+
+    function confirmDelete() {
+        if (!pendingDelete) return;
+
+        const allReviews = JSON.parse(
+            localStorage.getItem(STORAGE_KEY) || '[]'
+        );
+
+        const removedReviews = allReviews.filter(
+            (review) =>
+                review.appName === pendingDelete.appName
+        );
+
+        const updatedAllReviews = allReviews.filter(
+            (review) =>
+                review.appName !== pendingDelete.appName
+        );
+
+        setDeletedReview(removedReviews);
+        console.log('Deleted reviews:', removedReviews);
+
+        storeReviews(updatedAllReviews);
+
+        const deletedApp = scenarios.find(
+            (app) => app.name === pendingDelete.appName
+        );
+
+        if (deletedApp) {
+            localStorage.removeItem(
+                `reviewed_${deletedApp.id}`
+            );
+        }
+
+        setReviews(loadReviews());
+        setPendingDelete(null);
+        setNotice('Review deleted successfully.');
+    }
+
+    function handleUndoDelete() {
+        if (!deletedReview) return;
+
+        const allReviews = JSON.parse(
+            localStorage.getItem(STORAGE_KEY) || '[]'
+        );
+
+        const restoredReviews = [
+            ...allReviews,
+            ...deletedReview
+        ];
+
+        storeReviews(restoredReviews);
+        setReviews(loadReviews());
+
+        deletedReview.forEach((review) => {
             const app = scenarios.find(
                 (item) => item.name === review.appName
             );
 
-            if (!app) {
-                setNotice('Unable to find app requirements.');
-                return;
-            }
-
-            const updatedChoices = originalChoices.map((item) => {
-                const requirement = app.requested.find(
-                    (permission) => permission.permission === item.label
-                );
-
-                const expectedChoice = requirement?.recommended
-                    ? 'allow'
-                    : 'deny';
-
-                const selectedChoice = (
-                    editChoices[item.label] || item.choice
-                ).toLowerCase();
-
-                return {
-                    ...item,
-                    choice: selectedChoice,
-                    correct: selectedChoice === expectedChoice,
-                };
-            });
-
-            const updatedScore = updatedChoices.filter(
-                (item) => item.correct
-            ).length;
-
-            const updatedReview = {
-                ...review,
-                choices: updatedChoices,
-                score: updatedScore,
-                total: updatedChoices.length,
-            };
-
-            const allReviews = JSON.parse(
-                localStorage.getItem(STORAGE_KEY) || '[]'
-            );
-
-            const updatedAllReviews = allReviews.map((item) =>
-                item.id === review.id &&
-                item.userEmail?.toLowerCase() === user.email.toLowerCase()
-                    ? updatedReview
-                    : item
-            );
-
-            storeReviews(updatedAllReviews);
-
-            const next = reviews.map((item) =>
-                item.id === review.id ? updatedReview : item
-            );
-
-            setReviews(next);
-            setEditingId(null);
-            setNotice('Review and score updated successfully.');
-        }
-   
-        function confirmDelete() {
-            if (!pendingDelete || !user) return;
-
-            const allReviews = JSON.parse(
-                localStorage.getItem(STORAGE_KEY) || '[]'
-            );
-
-            const removedReviews = allReviews.filter(
-                (review) =>
-                    review.appName === pendingDelete.appName &&
-                    review.userEmail?.toLowerCase() === user.email.toLowerCase()
-            );
-
-            const updatedAllReviews = allReviews.filter(
-                (review) =>
-                    !(
-                        review.appName === pendingDelete.appName &&
-                        review.userEmail?.toLowerCase() === user.email.toLowerCase()
-                    )
-            );
-
-            setDeletedReview(removedReviews);
-            console.log('Deleted reviews:', removedReviews);
-
-            storeReviews(updatedAllReviews);
-
-            const deletedApp = scenarios.find(
-                (app) => app.name === pendingDelete.appName
-            );
-
-            if (deletedApp) {
-                localStorage.removeItem(
-                    `reviewed_${user.email}_${deletedApp.id}`
+            if (app) {
+                localStorage.setItem(
+                    `reviewed_${app.id}`,
+                    'yes'
                 );
             }
+        });
 
-            setReviews(loadReviews(user.email));
-            setPendingDelete(null);
-            setNotice('Review deleted successfully.');
-        }
-
-                function handleUndoDelete() {
-            if (!deletedReview || !user) return;
-
-            const allReviews = JSON.parse(
-                localStorage.getItem(STORAGE_KEY) || '[]'
-            );
-
-            const restoredReviews = [
-                ...allReviews,
-                ...deletedReview
-            ];
-
-            storeReviews(restoredReviews);
-            setReviews(loadReviews(user.email));
-
-            deletedReview.forEach((review) => {
-                const app = scenarios.find(
-                    (item) => item.name === review.appName
-                );
-
-                if (app) {
-                    localStorage.setItem(
-                        `reviewed_${user.email}_${app.id}`,
-                        'true'
-                    );
-                }
-            });
-
-            setDeletedReview(null);
-            setNotice('Review restored successfully.');
-        }
-
+        setDeletedReview(null);
+        setNotice('Review restored successfully.');
+    }
 
     const totalReviews = reviews.length;
 
@@ -306,8 +263,8 @@ export default function MyReviews() {
     const totalApps = scenarios.length;
 
     const learningProgress = totalApps > 0
-    ? Math.round((reviewedApps / totalApps) * 100)
-    : 0;
+        ? Math.round((reviewedApps / totalApps) * 100)
+        : 0;
 
     const totalAllow = reviews.reduce(
         (total, review) =>
@@ -327,39 +284,6 @@ export default function MyReviews() {
 
     return (
         <>
-            {showNotice && (
-                <div className="simulation-modal-overlay">
-                    <div className="simulation-modal">
-                        <div className="simulation-modal-icon">
-                            ⚠️
-                        </div>
-
-                        <h2>Login Required</h2>
-
-                        <p className="simulation-modal-intro">
-                            Before viewing your saved reviews, please log in to your account.
-                        </p>
-
-                        <div className="simulation-modal-content">
-                            <p>
-                                You need to log in to access your My Reviews page.
-                            </p>
-
-                            <p>
-                                Your saved permission reviews will be available after you log in.
-                            </p>
-                        </div>
-
-                        <button
-                            className="simulation-modal-button"
-                            onClick={handleAcceptNotice}
-                        >
-                            I Understand — Continue
-                        </button>
-                    </div>
-                </div>
-            )}
-
             {/* IMPORTANT: MAIN PAGE WRAPPER */}
             <div className={`mr-page ${theme === 'dark' ? 'mr-dark' : ''}`}>
 
@@ -391,31 +315,6 @@ export default function MyReviews() {
                             >
                                 {theme === 'light' ? '🌙' : '☀️'}
                             </button>
-
-                            {/* LOGIN / LOGOUT */}
-                            {user ? (
-                                <button
-                                    type="button"
-                                    className="dppe-logout-button"
-                                    onClick={() => {
-                                        localStorage.removeItem('dppe_user');
-                                        setUser(null);
-                                        setReviews([]);
-                                    }}
-                                >
-                                    Logout
-                                </button>
-                            ) : (
-                                <>
-                                    <a href="/login" className="dppe-login">
-                                        Log in
-                                    </a>
-
-                                    <a href="/register" className="dppe-button">
-                                        Get Started <span>→</span>
-                                    </a>
-                                </>
-                            )}
                         </div>
                     </div>
                 </header>
@@ -441,6 +340,7 @@ export default function MyReviews() {
                             Print Reviews
                         </button>
                     </div>
+
                     {/* SUMMARY CARDS */}
                     <div className="mr-summary">
                         <div className="mr-summary-card">
@@ -467,7 +367,6 @@ export default function MyReviews() {
                             <div className="mr-summary-label">Permissions Denied</div>
                         </div>
 
-
                         <div className="mr-summary-card">
                             <div className="mr-summary-icon">📈</div>
                             <div className="mr-summary-number">
@@ -482,7 +381,6 @@ export default function MyReviews() {
                                 />
                             </div>
                         </div>
-
                     </div>
 
                     {/* SAVED REVIEWS */}
@@ -492,50 +390,50 @@ export default function MyReviews() {
                     </div>
 
                     {notice && (
-                            <div className="mr-undo-notice">
-                                <span>{notice}</span>
+                        <div className="mr-undo-notice">
+                            <span>{notice}</span>
 
-                                {deletedReview && (
+                            {deletedReview && (
+                                <button
+                                    type="button"
+                                    onClick={handleUndoDelete}
+                                    className="mr-undo-btn"
+                                >
+                                    Undo
+                                </button>
+                            )}
+                        </div>
+                    )}
+
+                    {/* DELETE CONFIRMATION MODAL */}
+                    {pendingDelete && (
+                        <div className="mr-overlay">
+                            <div className="mr-modal">
+                                <h3>Delete Review?</h3>
+
+                                <p>
+                                    Are you sure you want to delete the review for
+                                    <strong> {pendingDelete.appName}</strong>?
+                                </p>
+
+                                <div className="mr-modal-actions">
                                     <button
                                         type="button"
-                                        onClick={handleUndoDelete}
-                                        className="mr-undo-btn"
+                                        onClick={() => setPendingDelete(null)}
                                     >
-                                        Undo
+                                        Cancel
                                     </button>
-                                )}
-                            </div>
-                        )}
 
-                        {/* DELETE CONFIRMATION MODAL */}
-                        {pendingDelete && (
-                            <div className="mr-overlay">
-                                <div className="mr-modal">
-                                    <h3>Delete Review?</h3>
-
-                                    <p>
-                                        Are you sure you want to delete the review for
-                                        <strong> {pendingDelete.appName}</strong>?
-                                    </p>
-
-                                    <div className="mr-modal-actions">
-                                        <button
-                                            type="button"
-                                            onClick={() => setPendingDelete(null)}
-                                        >
-                                            Cancel
-                                        </button>
-
-                                        <button
-                                            type="button"
-                                            onClick={confirmDelete}
-                                        >
-                                            Delete
-                                        </button>
-                                    </div>
+                                    <button
+                                        type="button"
+                                        onClick={confirmDelete}
+                                    >
+                                        Delete
+                                    </button>
                                 </div>
                             </div>
-                        )}
+                        </div>
+                    )}
 
                     {reviews.length === 0 ? (
                         <div className="mr-card mr-empty">
@@ -566,6 +464,7 @@ export default function MyReviews() {
                                     : exposureScore <= 6
                                         ? 'Medium'
                                         : 'High';
+
                             const score = Number(review.score) || 0;
                             const reviewTotal = Number(review.total) || choices.length;
 
@@ -704,48 +603,48 @@ export default function MyReviews() {
                     )}
                 </main>
 
-            {/* FOOTER */}
-            <footer className="dppe-footer">
-                <div className="dppe-footer-inner">
+                {/* FOOTER */}
+                <footer className="dppe-footer">
+                    <div className="dppe-footer-inner">
 
-                    {/* BRAND */}
-                    <div className="dppe-footer-brand">
-                        <a href="/" className="dppe-brand">
-                            <span className="dppe-brand-icon">◈</span>
-                            <span>
-                                DPPE
-                                <small>Digital Privacy Explorer</small>
-                            </span>
-                        </a>
+                        {/* BRAND */}
+                        <div className="dppe-footer-brand">
+                            <a href="/" className="dppe-brand">
+                                <span className="dppe-brand-icon">◈</span>
+                                <span>
+                                    DPPE
+                                    <small>Digital Privacy Explorer</small>
+                                </span>
+                            </a>
 
-                        <p>
-                            Helping users understand app permissions
-                            and make informed privacy decisions.
-                        </p>
+                            <p>
+                                Helping users understand app permissions
+                                and make informed privacy decisions.
+                            </p>
+                        </div>
+
+                        {/* QUICK LINKS */}
+                        <div className="dppe-footer-links">
+                            <strong>QUICK LINKS</strong>
+                            <a href="/">Home</a>
+                            <a href="/apps">Scenario Directory</a>
+                            <a href="/my-reviews">My Reviews</a>
+                            <a href="/about">About & Help</a>
+                        </div>
+
                     </div>
 
-                    {/* QUICK LINKS */}
-                    <div className="dppe-footer-links">
-                        <strong>QUICK LINKS</strong>
-                        <a href="/">Home</a>
-                        <a href="/apps">Scenario Directory</a>
-                        <a href="/my-reviews">My Reviews</a>
-                        <a href="/about">About & Help</a>
+                    {/* FOOTER BOTTOM */}
+                    <div className="dppe-footer-bottom">
+                        <span>
+                            © {new Date().getFullYear()} DPPE · Digital Privacy Explorer.
+                        </span>
+
+                        <span>
+                            All applications shown are fictional and created for demonstration purposes.
+                        </span>
                     </div>
-
-                </div>
-
-                {/* FOOTER BOTTOM */}
-                <div className="dppe-footer-bottom">
-                    <span>
-                        © {new Date().getFullYear()} DPPE · Digital Privacy Explorer.
-                    </span>
-
-                    <span>
-                        All applications shown are fictional and created for demonstration purposes.
-                    </span>
-                </div>
-            </footer>
+                </footer>
             </div>
         </>
     );

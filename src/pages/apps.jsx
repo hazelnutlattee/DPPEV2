@@ -1,3 +1,4 @@
+
 import { useState, useEffect } from 'react';
 import { scenarios } from '../data/scenarios';
 
@@ -84,17 +85,17 @@ const css = `
         color: white;
     }
     .card.reviewed-card .badge {
-    background-color: #22c55e;
-    color: white;
-    padding: 5px 10px;
-    border-radius: 5px;
+        background-color: #22c55e;
+        color: white;
+        padding: 5px 10px;
+        border-radius: 5px;
     }
     .card.draft-card .badge {
-    background-color: #facc15;
-    color: #713f12;
-    padding: 5px 10px;
-    border-radius: 5px;
-}
+        background-color: #facc15;
+        color: #713f12;
+        padding: 5px 10px;
+        border-radius: 5px;
+    }
 `;
 
 // Nk ambik required permission yang recommended dalam untuk app tu, return array of names
@@ -111,29 +112,23 @@ function getNeeded(app) {
 }
 
 export default function Scenarios() {
-    const [user, setUser] = useState(null);
     const [theme, setTheme] = useState('light');
+    const [search, setSearch] = useState('');
+    const [category, setCategory] = useState('All categories');
+    const [permission, setPermission] = useState('All permissions');
+    const [reviewFilter, setReviewFilter] = useState('All statuses');
+    const [sortBy, setSortBy] = useState('name');
+    const [reviewedApps, setReviewedApps] = useState([]);
+    const [draftApps, setDraftApps] = useState([]);
 
     useEffect(() => {
         document.title = 'Scenario Directory';
-
-        // Check current login status
-        const savedUser = localStorage.getItem('dppe_user');
-        if (savedUser) {
-            try {
-                setUser(JSON.parse(savedUser));
-            } catch {
-                localStorage.removeItem('dppe_user');
-                setUser(null);
-            }
-        } else {
-            setUser(null);
-        }
 
         // Load saved theme
         const savedTheme = localStorage.getItem('dppe_theme') || 'light';
         setTheme(savedTheme);
         document.documentElement.setAttribute('data-theme', savedTheme);
+
         setReviewedApps(getReviewedApps());
         setDraftApps(getDraftApps());
     }, []);
@@ -145,78 +140,49 @@ export default function Scenarios() {
         document.documentElement.setAttribute('data-theme', newTheme);
     };
 
-    // Store the values selected by the user
-    const [search, setSearch] = useState('');
-    const [category, setCategory] = useState('All categories');
-    const [permission, setPermission] = useState('All permissions');
-    const [reviewFilter, setReviewFilter] = useState('All statuses');
-    const [sortBy, setSortBy] = useState('name');
-
     // Read the reviewed apps from localStorage
     function getReviewedApps() {
-    let list = [];
+        let list = [];
 
-        try {
-            const savedUser = JSON.parse(
-                localStorage.getItem('dppe_user') || 'null'
+        for (let i = 0; i < scenarios.length; i++) {
+            let saved = localStorage.getItem(
+                `reviewed_${scenarios[i].id}`
             );
 
-            if (!savedUser || !savedUser.email) return list;
-
-            const userKey = savedUser.email.toLowerCase();
-
-            for (let i = 0; i < scenarios.length; i++) {
-                let saved = localStorage.getItem(
-                    `reviewed_${userKey}_${scenarios[i].id}`
-                );
-
-                if (saved === 'yes') {
-                    list.push(String(scenarios[i].id));
-                }
+            if (saved === 'yes') {
+                list.push(String(scenarios[i].id));
             }
-        } catch {
-            return [];
         }
 
         return list;
     }
-        const [reviewedApps, setReviewedApps] = useState([]);
-        const [draftApps, setDraftApps] = useState([]);
 
-        function getDraftApps() {
-            try {
-            const savedUser = JSON.parse(
-                localStorage.getItem('dppe_user') || 'null'
-            );
-
-            if (!savedUser || !savedUser.email) return [];
-
-            const userEmail = savedUser.email.toLowerCase();
+    // Read all saved drafts from localStorage
+    function getDraftApps() {
+        try {
             const drafts = JSON.parse(
                 localStorage.getItem('pw_drafts') || '[]'
             );
 
-            return drafts
-                .filter(draft => draft.userEmail === userEmail)
-                .map(draft => String(draft.appId));
+            return drafts.map(draft => String(draft.appId));
         } catch {
             return [];
-            }
+        }
+    }
+
+    function getStatus(id) {
+        const appId = String(id);
+
+        if (reviewedApps.includes(appId)) {
+            return 'Reviewed';
         }
 
-        function getStatus(id) {
-            const appId = String(id);
-
-            if (reviewedApps.includes(appId)) {
-                return 'Reviewed';
-            }
-
-            if (draftApps.includes(appId)) {
-                return 'Draft';
-            }
-
-            return 'Not Reviewed';
+        if (draftApps.includes(appId)) {
+            return 'Draft';
         }
+
+        return 'Not Reviewed';
+    }
 
     // Reset filter
     function clearFilters() {
@@ -302,13 +268,14 @@ export default function Scenarios() {
         cards.push(
             <div
                 className={`card ${
-                            getStatus(app.id) === 'Reviewed'
-                                ? 'reviewed-card'
-                                : getStatus(app.id) === 'Draft'
-                                ? 'draft-card'
-                                : ''
-                        }`}
-                key={app.id}>
+                    getStatus(app.id) === 'Reviewed'
+                        ? 'reviewed-card'
+                        : getStatus(app.id) === 'Draft'
+                        ? 'draft-card'
+                        : ''
+                }`}
+                key={app.id}
+            >
                 <h4>{app.name}</h4>
                 <p>{app.description}</p>
                 <p>Category: {app.category}</p>
@@ -353,30 +320,6 @@ export default function Scenarios() {
                         >
                             {theme === 'light' ? '🌙' : '☀️'}
                         </button>
-
-                        {/* LOGIN / LOGOUT */}
-                        {user ? (
-                            <button
-                                type="button"
-                                className="dppe-logout-button"
-                                onClick={() => {
-                                    localStorage.removeItem('dppe_user');
-                                    setUser(null);
-                                }}
-                            >
-                                Logout
-                            </button>
-                        ) : (
-                            <>
-                                <a href="/login" className="dppe-login">
-                                    Log in
-                                </a>
-
-                                <a href="/register" className="dppe-button">
-                                    Get Started <span>→</span>
-                                </a>
-                            </>
-                        )}
                     </div>
                 </div>
             </header>
@@ -478,6 +421,6 @@ export default function Scenarios() {
                     </span>
                 </div>
             </footer>
-            </div>
-            );
-            }
+        </div>
+    );
+}

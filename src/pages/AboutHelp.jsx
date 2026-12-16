@@ -54,23 +54,10 @@ const exposureWeights = [
 ];
 
 export default function About() {
-    const [user, setUser] = useState(null);
     const [theme, setTheme] = useState('light');
 
     useEffect(() => {
         document.title = 'About & Help - DPPE';
-
-        // Check current login status
-        const savedUser = localStorage.getItem('dppe_user');
-
-        if (savedUser) {
-            try {
-                setUser(JSON.parse(savedUser));
-            } catch {
-                localStorage.removeItem('dppe_user');
-                setUser(null);
-            }
-        }
 
         // Load saved theme
         const savedTheme = localStorage.getItem('dppe_theme') || 'light';
@@ -115,12 +102,6 @@ export default function About() {
         document.documentElement.setAttribute('data-theme', newTheme);
     };
 
-    // Logout function
-    const handleLogout = () => {
-        localStorage.removeItem('dppe_user');
-        setUser(null);
-    };
-
     return (
         <div className="dppe-page">
 
@@ -158,26 +139,6 @@ export default function About() {
                             {theme === 'light' ? '🌙' : '☀️'}
                         </button>
 
-                        {/* LOGIN / LOGOUT */}
-                        {user ? (
-                            <button
-                                type="button"
-                                className="dppe-logout-button"
-                                onClick={handleLogout}
-                            >
-                                Logout
-                            </button>
-                        ) : (
-                            <>
-                                <a href="/login" className="dppe-login">
-                                    Log in
-                                </a>
-
-                                <a href="/register" className="dppe-button">
-                                    Get Started <span>→</span>
-                                </a>
-                            </>
-                        )}
                     </div>
 
                 </div>
@@ -867,6 +828,6 @@ export default function About() {
                     </span>
                 </div>
             </footer>
-            </div>
-            );
-            }
+        </div>
+    );
+}

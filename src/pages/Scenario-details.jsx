@@ -1,6 +1,14 @@
 
 import { useEffect, useState, useRef } from 'react';
-import { BookOpen, Building2, PartyPopper, MapPin, Camera, Mic, Bell } from 'lucide-react';
+import {
+    BookOpen,
+    Building2,
+    PartyPopper,
+    MapPin,
+    Camera,
+    Mic,
+    Bell
+} from 'lucide-react';
 import { scenarios } from '../data/scenarios';
 
 const categoryIcons = {
@@ -20,7 +28,6 @@ const ACTIVITY_KEY = 'dppe_activities';
 
 export default function ScenarioDetail({ id }) {
     const [theme, setTheme] = useState(() => localStorage.getItem('dppe_theme') || 'light');
-    const [showNotice, setShowNotice] = useState(false);
 
     const activityLogged = useRef(false);
 
@@ -30,7 +37,9 @@ export default function ScenarioDetail({ id }) {
             app = scenarios[i];
         }
     }
+
     const [imageFailed, setImageFailed] = useState(false);
+
     useEffect(() => {
         document.documentElement.setAttribute('data-theme', theme);
     }, [theme]);
@@ -48,22 +57,25 @@ export default function ScenarioDetail({ id }) {
     const shownId = app ? 'A' + String(app.id).padStart(3, '0') : id;
     const CategoryIcon = app ? categoryIcons[app.category] : null;
 
-    // Check current login status
-    const [user] = useState(() => {
+    // Check whether this app has a saved review
+    let isReviewed = false;
+
+    if (app) {
         try {
-            return JSON.parse(localStorage.getItem('dppe_user'));
+            const reviews = JSON.parse(
+                localStorage.getItem('pw_reviews') || '[]'
+            );
+
+            isReviewed = Array.isArray(reviews) &&
+                reviews.some((review) => review.appName === app.name);
         } catch {
-            return null;
+            isReviewed = false;
         }
-    });
-    const isReviewed =
-    app !== null && user !== null && user.email
-        ? localStorage.getItem('reviewed_' + user.email.toLowerCase() + '_' + app.id) === 'yes'
-        : false;
+    }
 
     // Record scenario viewing activity
     useEffect(() => {
-        if (!app || !user?.email || activityLogged.current) {
+        if (!app || activityLogged.current) {
             return;
         }
 
@@ -78,7 +90,6 @@ export default function ScenarioDetail({ id }) {
 
             allActivities.push({
                 id: Date.now() + Math.random(),
-                userEmail: user.email.toLowerCase(),
                 type: 'scenario',
                 action: 'Viewed Scenario',
                 appId: app.id,
@@ -95,58 +106,17 @@ export default function ScenarioDetail({ id }) {
         } catch (error) {
             console.error('Unable to record scenario activity:', error);
         }
-    }, [app, user]);
+    }, [app]);
 
     // Open Permission Workbench
     const handleOpenWorkbench = () => {
-        if (user && user.email) {
+        if (app) {
             window.location.href = '/permission-workbench?id=' + app.id;
-        } else {
-            setShowNotice(true);
         }
-    };
-
-    //  to login page
-    const handleAcceptNotice = () => {
-        window.location.href = '/login';
     };
 
     return (
         <>
-            {/* LOGIN REQUIRED POPUP */}
-            {showNotice && (
-                <div className="simulation-modal-overlay">
-                    <div className="simulation-modal">
-                        <div className="simulation-modal-icon">
-                            ⚠️
-                        </div>
-
-                        <h2>Login Required</h2>
-
-                        <p className="simulation-modal-intro">
-                            Before accessing the Permission Workbench, please log in to your account.
-                        </p>
-
-                        <div className="simulation-modal-content">
-                            <p>
-                                You need to log in to access the Permission Workbench.
-                            </p>
-
-                            <p>
-                                Your permission decisions and saved reviews will be available after you log in.
-                            </p>
-                        </div>
-
-                        <button
-                            className="simulation-modal-button"
-                            onClick={handleAcceptNotice}
-                        >
-                            I Understand — Continue
-                        </button>
-                    </div>
-                </div>
-            )}
-
             <div className="dppe-page">
                 <header className="dppe-navbar sticky top-0 z-50">
                     <div className="dppe-nav-inner">
@@ -179,29 +149,6 @@ export default function ScenarioDetail({ id }) {
                                 {theme === 'light' ? '🌙' : '☀️'}
                             </button>
 
-                            {/* LOGIN / LOGOUT */}
-                            {user ? (
-                                <button
-                                    type="button"
-                                    className="dppe-logout-button"
-                                    onClick={() => {
-                                        localStorage.removeItem('dppe_user');
-                                        setUser(null);
-                                    }}
-                                >
-                                    Logout
-                                </button>
-                            ) : (
-                                <>
-                                    <a href="/login" className="dppe-login">
-                                        Log in
-                                    </a>
-
-                                    <a href="/register" className="dppe-button">
-                                        Get Started <span>→</span>
-                                    </a>
-                                </>
-                            )}
                         </div>
                     </div>
                 </header>
@@ -237,6 +184,7 @@ export default function ScenarioDetail({ id }) {
                                         </span>
                                     )}
                                 </div>
+
                                 <div className="dsd-info">
                                     <div className="dppe-sc-meta-row">
                                         <span className="dppe-sc-chip">{shownId}</span>
@@ -245,8 +193,10 @@ export default function ScenarioDetail({ id }) {
                                             {isReviewed ? ' Reviewed' : 'Not reviewed'}
                                         </span>
                                     </div>
+
                                     <h1>{app.name}</h1>
                                     <p>Task: {app.description}</p>
+
                                     <div>
                                         <button
                                             type="button"
@@ -255,19 +205,22 @@ export default function ScenarioDetail({ id }) {
                                         >
                                             Open Workbench for {app.name}
                                         </button>
-                                        
                                     </div>
                                 </div>
                             </section>
 
                             <section aria-labelledby="requests-heading">
                                 <h2 id="requests-heading">Permission requests ({app.requested.length})</h2>
+
                                 <div className="dsd-grid">
                                     {app.requested.map((request) => {
                                         const PermissionIcon = permissionIcons[request.permission];
+
                                         return (
                                             <article className="dppe-info-box" key={request.permission}>
-                                                <h3><PermissionIcon size={20} aria-hidden="true" /> {request.permission}</h3>
+                                                <h3>
+                                                    <PermissionIcon size={20} aria-hidden="true" /> {request.permission}
+                                                </h3>
                                                 <p>Purpose: {request.purpose}</p>
                                             </article>
                                         );
@@ -277,9 +230,11 @@ export default function ScenarioDetail({ id }) {
 
                             <section aria-labelledby="features-heading">
                                 <h2 id="features-heading">Features and what they need</h2>
+
                                 {app.features.map((feature) => (
                                     <div className="dsd-feature" key={feature.label}>
                                         <span>{feature.label}</span>
+
                                         <span className="dppe-sc-chip">
                                             {feature.requires.length === 0 ? (
                                                 'Needs: nothing'
@@ -288,6 +243,7 @@ export default function ScenarioDetail({ id }) {
                                                     Needs:{' '}
                                                     {feature.requires.map((name) => {
                                                         const Icon = permissionIcons[name];
+
                                                         return (
                                                             <span key={name} className="dsd-need">
                                                                 <Icon size={14} aria-hidden="true" /> {name}
@@ -304,48 +260,48 @@ export default function ScenarioDetail({ id }) {
                     )}
                 </main>
 
-            {/* FOOTER */}
-            <footer className="dppe-footer">
-                <div className="dppe-footer-inner">
+                {/* FOOTER */}
+                <footer className="dppe-footer">
+                    <div className="dppe-footer-inner">
 
-                    {/* BRAND */}
-                    <div className="dppe-footer-brand">
-                        <a href="/" className="dppe-brand">
-                            <span className="dppe-brand-icon">◈</span>
-                            <span>
-                                DPPE
-                                <small>Digital Privacy Explorer</small>
-                            </span>
-                        </a>
+                        {/* BRAND */}
+                        <div className="dppe-footer-brand">
+                            <a href="/" className="dppe-brand">
+                                <span className="dppe-brand-icon">◈</span>
+                                <span>
+                                    DPPE
+                                    <small>Digital Privacy Explorer</small>
+                                </span>
+                            </a>
 
-                        <p>
-                            Helping users understand app permissions
-                            and make informed privacy decisions.
-                        </p>
+                            <p>
+                                Helping users understand app permissions
+                                and make informed privacy decisions.
+                            </p>
+                        </div>
+
+                        {/* QUICK LINKS */}
+                        <div className="dppe-footer-links">
+                            <strong>QUICK LINKS</strong>
+                            <a href="/">Home</a>
+                            <a href="/apps">Scenario Directory</a>
+                            <a href="/my-reviews">My Reviews</a>
+                            <a href="/about">About & Help</a>
+                        </div>
+
                     </div>
 
-                    {/* QUICK LINKS */}
-                    <div className="dppe-footer-links">
-                        <strong>QUICK LINKS</strong>
-                        <a href="/">Home</a>
-                        <a href="/apps">Scenario Directory</a>
-                        <a href="/my-reviews">My Reviews</a>
-                        <a href="/about">About & Help</a>
+                    {/* FOOTER BOTTOM */}
+                    <div className="dppe-footer-bottom">
+                        <span>
+                            © {new Date().getFullYear()} DPPE · Digital Privacy Explorer.
+                        </span>
+
+                        <span>
+                            All applications shown are fictional and created for demonstration purposes.
+                        </span>
                     </div>
-
-                </div>
-
-                {/* FOOTER BOTTOM */}
-                <div className="dppe-footer-bottom">
-                    <span>
-                        © {new Date().getFullYear()} DPPE · Digital Privacy Explorer.
-                    </span>
-
-                    <span>
-                        All applications shown are fictional and created for demonstration purposes.
-                    </span>
-                </div>
-            </footer>
+                </footer>
             </div>
         </>
     );

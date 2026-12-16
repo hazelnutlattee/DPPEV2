@@ -1,3 +1,4 @@
+
 import { useEffect, useState } from "react";
 import { scenarios } from "../data/scenarios";
 import "../workbenchPermission.css";
@@ -84,7 +85,6 @@ function savePermissionDecision(decision) {
 
     const existingIndex = allDecisions.findIndex(
       (item) =>
-        item.userEmail?.toLowerCase() === decision.userEmail &&
         String(item.appId) === String(decision.appId) &&
         item.permissionId === decision.permissionId
     );
@@ -135,7 +135,6 @@ export default function PermissionWorkbench({ id }) {
   const permissions = scenario?.permissions || [];
 
   /* HEADER STATES */
-  const [user, setUser] = useState(null);
   const [theme, setTheme] = useState("light");
 
   /* WORKBENCH STATES */
@@ -146,23 +145,8 @@ export default function PermissionWorkbench({ id }) {
   const [reviews, setReviews] = useState([]);
   const [pendingDelete, setPendingDelete] = useState(null);
 
-  /* LOAD USER, THEME, REVIEWS AND APP DRAFT */
+  /* LOAD THEME, REVIEWS AND APP DRAFT */
   useEffect(() => {
-    const savedUser = localStorage.getItem("dppe_user");
-    let currentUser = null;
-
-    if (savedUser) {
-      try {
-        currentUser = JSON.parse(savedUser);
-        setUser(currentUser);
-      } catch {
-        localStorage.removeItem("dppe_user");
-        setUser(null);
-      }
-    } else {
-      setUser(null);
-    }
-
     const savedTheme =
       localStorage.getItem("dppe_theme") || "light";
 
@@ -180,14 +164,12 @@ export default function PermissionWorkbench({ id }) {
     setError("");
     setNotice("");
 
-    // Load draft for the current user and selected app
-    if (currentUser?.email && selectedApp) {
+    // Load draft for the selected app
+    if (selectedApp) {
       const drafts = loadDrafts();
-      const userEmail = currentUser.email.toLowerCase();
 
       const savedDraft = drafts.find(
         (draft) =>
-          draft.userEmail === userEmail &&
           String(draft.appId) === String(selectedApp.id)
       );
 
@@ -237,18 +219,14 @@ export default function PermissionWorkbench({ id }) {
     }));
 
     if (
-      user?.email &&
       selectedApp &&
       previousValue !== value
     ) {
-      const userEmail = user.email.toLowerCase();
-
       const permission = permissions.find(
         (item) => item.id === id
       );
 
       savePermissionDecision({
-        userEmail,
         appId: selectedApp.id,
         appName,
         permissionId: id,
@@ -257,7 +235,6 @@ export default function PermissionWorkbench({ id }) {
       });
 
       recordActivity({
-        userEmail,
         type: "permission",
         action: "Changed Permission",
         appId: selectedApp.id,
@@ -321,21 +298,6 @@ export default function PermissionWorkbench({ id }) {
 
   /* SAVE DRAFT */
   function handleSaveDraft() {
-    let savedUser = null;
-
-    try {
-      savedUser = JSON.parse(
-        localStorage.getItem("dppe_user") || "null"
-      );
-    } catch {
-      savedUser = null;
-    }
-
-    if (!savedUser || !savedUser.email) {
-      window.location.href = "/login";
-      return;
-    }
-
     if (!selectedApp || Object.keys(choices).length === 0) {
       setError(
         "Please make at least one permission choice before saving your draft."
@@ -344,20 +306,14 @@ export default function PermissionWorkbench({ id }) {
       return;
     }
 
-    const userEmail = savedUser.email.toLowerCase();
-
     const drafts = loadDrafts();
 
     const updatedDrafts = drafts.filter(
       (draft) =>
-        !(
-          draft.userEmail === userEmail &&
-          String(draft.appId) === String(selectedApp.id)
-        )
+        String(draft.appId) !== String(selectedApp.id)
     );
 
     updatedDrafts.unshift({
-      userEmail,
       appId: selectedApp.id,
       appName,
       choices,
@@ -374,29 +330,12 @@ export default function PermissionWorkbench({ id }) {
 
   /* SAVE REVIEW */
   function handleSave() {
-    let savedUser = null;
-
-    try {
-      savedUser = JSON.parse(
-        localStorage.getItem("dppe_user") || "null"
-      );
-    } catch {
-      savedUser = null;
-    }
-
-    if (!savedUser || !savedUser.email) {
-      window.location.href = "/login";
-      return;
-    }
-
     if (!validate()) return;
 
     const outcome = evaluate();
-    const userEmail = savedUser.email.toLowerCase();
 
     const review = {
       id: Date.now(),
-      userEmail,
       appName,
       savedAt: new Date().toLocaleString("en-MY", {
         day: "2-digit",
@@ -433,7 +372,6 @@ export default function PermissionWorkbench({ id }) {
 
       // Record review submission
       recordActivity({
-        userEmail,
         type: "review",
         action: "Submitted Review",
         appId: selectedApp?.id,
@@ -451,18 +389,15 @@ export default function PermissionWorkbench({ id }) {
       // Mark app as reviewed
       if (selectedApp) {
         localStorage.setItem(
-          `reviewed_${userEmail}_${selectedApp.id}`,
+          `reviewed_${selectedApp.id}`,
           "yes"
         );
       }
 
-      // Remove only this user's draft for this app
+      // Remove draft for this app
       const remainingDrafts = loadDrafts().filter(
         (draft) =>
-          !(
-            draft.userEmail === userEmail &&
-            String(draft.appId) === String(selectedApp?.id)
-          )
+          String(draft.appId) !== String(selectedApp?.id)
       );
 
       storeDrafts(remainingDrafts);
@@ -526,31 +461,6 @@ export default function PermissionWorkbench({ id }) {
             >
               {theme === "light" ? "🌙" : "☀️"}
             </button>
-
-              {/* LOGIN / LOGOUT */}
-              {user ? (
-                  <button
-                      type="button"
-                      className="dppe-logout-button"
-                      onClick={() => {
-                          localStorage.removeItem('dppe_user');
-                          setUser(null);
-                          setReviews([]);
-                      }}
-                  >
-                      Logout
-                  </button>
-              ) : (
-                  <>
-                      <a href="/login" className="dppe-login">
-                          Log in
-                      </a>
-
-                      <a href="/register" className="dppe-button">
-                          Get Started <span>→</span>
-                      </a>
-                  </>
-              )}
           </div>
         </div>
       </header>
@@ -757,48 +667,48 @@ export default function PermissionWorkbench({ id }) {
           </div>
         </main>
 
-            {/* FOOTER */}
-            <footer className="dppe-footer">
-                <div className="dppe-footer-inner">
+        {/* FOOTER */}
+        <footer className="dppe-footer">
+          <div className="dppe-footer-inner">
 
-                    {/* BRAND */}
-                    <div className="dppe-footer-brand">
-                        <a href="/" className="dppe-brand">
-                            <span className="dppe-brand-icon">◈</span>
-                            <span>
-                                DPPE
-                                <small>Digital Privacy Explorer</small>
-                            </span>
-                        </a>
+            {/* BRAND */}
+            <div className="dppe-footer-brand">
+              <a href="/" className="dppe-brand">
+                <span className="dppe-brand-icon">◈</span>
+                <span>
+                  DPPE
+                  <small>Digital Privacy Explorer</small>
+                </span>
+              </a>
 
-                        <p>
-                            Helping users understand app permissions
-                            and make informed privacy decisions.
-                        </p>
-                    </div>
+              <p>
+                Helping users understand app permissions
+                and make informed privacy decisions.
+              </p>
+            </div>
 
-                    {/* QUICK LINKS */}
-                    <div className="dppe-footer-links">
-                        <strong>QUICK LINKS</strong>
-                        <a href="/">Home</a>
-                        <a href="/apps">Scenario Directory</a>
-                        <a href="/my-reviews">My Reviews</a>
-                        <a href="/about">About & Help</a>
-                    </div>
+            {/* QUICK LINKS */}
+            <div className="dppe-footer-links">
+              <strong>QUICK LINKS</strong>
+              <a href="/">Home</a>
+              <a href="/apps">Scenario Directory</a>
+              <a href="/my-reviews">My Reviews</a>
+              <a href="/about">About & Help</a>
+            </div>
 
-                </div>
+          </div>
 
-                {/* FOOTER BOTTOM */}
-                <div className="dppe-footer-bottom">
-                    <span>
-                        © {new Date().getFullYear()} DPPE · Digital Privacy Explorer.
-                    </span>
+          {/* FOOTER BOTTOM */}
+          <div className="dppe-footer-bottom">
+            <span>
+              © {new Date().getFullYear()} DPPE · Digital Privacy Explorer.
+            </span>
 
-                    <span>
-                        All applications shown are fictional and created for demonstration purposes.
-                    </span>
-                </div>
-            </footer>
+            <span>
+              All applications shown are fictional and created for demonstration purposes.
+            </span>
+          </div>
+        </footer>
       </div>
     </>
   );

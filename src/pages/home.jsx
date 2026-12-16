@@ -23,7 +23,6 @@ const steps = [
 ];
 
 export default function Home() {
-    const [user, setUser] = useState(null);
     const [showNotice, setShowNotice] = useState(false);
     const [theme, setTheme] = useState('light');
     const [reviewCount, setReviewCount] = useState(0);
@@ -33,44 +32,19 @@ export default function Home() {
         // Set page title
         document.title = 'DPPE - Digital Privacy Permission Explorer';
 
-        // Check current login status
-        const savedUser = localStorage.getItem('dppe_user');
+        // Show simulation notice
+        setShowNotice(true);
 
-        if (savedUser) {
+            // Load all submitted reviews
             try {
-                setUser(JSON.parse(savedUser));
-                setShowNotice(false);
-            } catch {
-                localStorage.removeItem('dppe_user');
-                setUser(null);
-                setShowNotice(true);
-            }
-        } else {
-            setUser(null);
-            setShowNotice(true);
-        }
-
-        // Load reviews submitted by the current user
-        if (savedUser) {
-            try {
-                const parsedUser = JSON.parse(savedUser);
                 const allReviews = JSON.parse(
                     localStorage.getItem('pw_reviews') || '[]'
                 );
 
-                const userReviews = allReviews.filter(
-                    (review) =>
-                        review.userEmail?.toLowerCase() ===
-                        parsedUser.email?.toLowerCase()
-                );
-
-                setReviewCount(userReviews.length);
+                setReviewCount(allReviews.length);
             } catch {
                 setReviewCount(0);
             }
-        } else {
-            setReviewCount(0);
-        }
 
         // Load saved theme
         const savedTheme = localStorage.getItem('dppe_theme') || 'light';
@@ -91,24 +65,16 @@ export default function Home() {
         document.documentElement.setAttribute('data-theme', newTheme);
     };
 
-        // Logout function
-        const handleLogout = () => {
-            localStorage.removeItem('dppe_user');
-            setUser(null);
-            setReviewCount(0);
-            setShowNotice(true);
-        };
-
-        const handleResetAll = () => {
+    const handleResetAll = () => {
         const confirmed = window.confirm(
-                'Are you sure you want to reset all DPPE data? This action cannot be undone.'
-            );
+            'Are you sure you want to reset all DPPE data? This action cannot be undone.'
+        );
 
-            if (!confirmed) return;
+        if (!confirmed) return;
 
-            localStorage.clear();
-            window.location.href = '/';
-        };
+        localStorage.clear();
+        window.location.href = '/';
+    };
 
     return (
         <>
@@ -194,27 +160,6 @@ export default function Home() {
                                 {theme === 'light' ? '🌙' : '☀️'}
                             </button>
 
-                            {/* LOGIN / LOGOUT */}
-                            {user ? (
-                                <button
-                                    type="button"
-                                    className="dppe-logout-button"
-                                    onClick={handleLogout}
-                                >
-                                    Logout
-                                </button>
-                            ) : (
-                                <>
-                                    <a href="/login" className="dppe-login">
-                                        Log in
-                                    </a>
-
-                                    <a href="/register" className="dppe-button">
-                                        Get Started <span>→</span>
-                                    </a>
-                                </>
-                            )}
-
                         </div>
                     </div>
                 </header>
@@ -225,24 +170,6 @@ export default function Home() {
                     <section className="dppe-hero" id="home">
                         <div className="dppe-hero-inner">
                            <div className="dppe-hero-content">
-
-                           {/* WELCOME MESSAGE */}
-                                {user && (
-                                    <div className="dppe-welcome">
-                                        <span className="dppe-welcome-label">
-                                            ✦ YOUR PERSONAL PRIVACY SPACE
-                                        </span>
-
-                                        <h2>
-                                            Welcome back,
-                                            <span> {user.name}!</span>
-                                        </h2>
-
-                                        <p>
-                                            Great to see you again. Ready to explore your digital privacy?
-                                        </p>
-                                    </div>
-                                )}
 
                             <div className="dppe-eyebrow">
                                     <span className="dppe-live-dot"></span>

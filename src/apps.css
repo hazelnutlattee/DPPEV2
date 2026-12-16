@@ -121,16 +121,6 @@
     gap: 20px;
 }
 
-.dppe-login {
-    color: #536078;
-    font-size: 13px;
-    font-weight: 700;
-}
-
-.dppe-login:hover {
-    color: var(--dppe-blue);
-}
-
 .dppe-button {
     display: inline-flex;
     align-items: center;
@@ -232,63 +222,6 @@
     font-weight: 800;
     letter-spacing: -2.8px;
     text-align: center;
-}
-
-/* =========================================
-   WELCOME MESSAGE
-========================================= */
-
-.dppe-welcome {
-    margin-bottom: 32px;
-    animation: welcomeFadeIn 0.7s ease;
-}
-
-.dppe-welcome-label {
-    display: inline-block;
-    font-size: 11px;
-    font-weight: 800;
-    letter-spacing: 2px;
-    color: var(--dppe-primary);
-    background: rgba(50, 105, 232, 0.09);
-    border: 1px solid rgba(50, 105, 232, 0.18);
-    padding: 9px 15px;
-    border-radius: 30px;
-    margin-bottom: 16px;
-}
-
-.dppe-welcome h2 {
-    font-size: clamp(32px, 4vw, 48px);
-    font-weight: 800;
-    line-height: 1.15;
-    letter-spacing: -1.8px;
-    color: var(--dppe-text);
-    margin: 0 0 12px;
-}
-
-.dppe-welcome h2 span {
-    background: linear-gradient(90deg, #3269e8, #8b5cf6);
-    -webkit-background-clip: text;
-    -webkit-text-fill-color: transparent;
-    background-clip: text;
-}
-
-.dppe-welcome p {
-    font-size: 15px;
-    line-height: 1.7;
-    color: var(--dppe-muted);
-    margin: 0;
-}
-
-@keyframes welcomeFadeIn {
-    from {
-        opacity: 0;
-        transform: translateY(12px);
-    }
-
-    to {
-        opacity: 1;
-        transform: translateY(0);
-    }
 }
 
 /* =========================================
@@ -1294,7 +1227,6 @@
     .dppe-nav-links { order: 3; width: 100%; justify-content: center; gap: 20px; padding: 9px 0 3px; }
     .dppe-nav-links a { font-size: 11px; }
     .dppe-nav-actions { gap: 12px; }
-    .dppe-login { font-size: 11px; }
     .dppe-nav-actions .dppe-button { min-height: 38px; padding: 0 12px; font-size: 11px; }
     .dppe-hero { padding: 65px 0 70px; }
     .dppe-hero-inner { width: calc(100% - 36px); }
@@ -1352,7 +1284,6 @@
 :root[data-theme="dark"] .dppe-navbar { background: rgba(17, 24, 39, 0.85); border-color: #303d54; }
 :root[data-theme="dark"] .dppe-brand,
 :root[data-theme="dark"] .dppe-nav-links a,
-:root[data-theme="dark"] .dppe-login { color: #dce5f5; }
 :root[data-theme="dark"] .dppe-brand small { color: #8f9bb0; }
 
 :root[data-theme="dark"] .dppe-nav-links a:hover { color: #ffffff; }
@@ -2197,44 +2128,10 @@
 :root[data-theme="dark"] .dsd-status-pending  { color: #fcd34d; }
 .dsd-image { overflow: hidden; }
 .dsd-image img { width: 100%; height: 100%; object-fit: cover; display: block; }
-/* =========================================
-   LOGOUT BUTTON
-========================================= */
-
-
-/* =========================================
-   LOGOUT BUTTON
-========================================= */
-
-.dppe-logout-button {
-    padding: 9px 20px;
-    border: 1px solid #3269e8;
-    border-radius: 8px;
-    background: #3269e8;
-    color: #ffffff;
-    font-size: 13px;
-    font-weight: 600;
-    cursor: pointer;
-    transition: background-color 0.2s ease, border-color 0.2s ease;
-}
-
-.dppe-logout-button:hover {
-    background: #2454c7;
-    border-color: #2454c7;
-    color: #ffffff;
-}
-
-.dppe-logout-button:focus-visible {
-    outline: 2px solid #3269e8;
-    outline-offset: 3px;
-}
 
 /* =========================================
    ABOUT & HELP PAGE - CARD LAYOUT
 ========================================= */
-
-/* About & Help: 2 cards on top, 1 full-width card below
-   so there is no empty space on the right */
 .dppe-about-box-grid {
     grid-template-columns: repeat(2, minmax(0, 1fr));
 }
