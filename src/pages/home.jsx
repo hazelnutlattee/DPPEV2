@@ -138,7 +138,7 @@ export default function Home() {
                         </a>
 
                         <nav className="dppe-nav-links">
-                            <a href="/">Home</a>
+                            <a href="/" className="active">Home</a>
 
                             <a href="/apps">Scenario Directory</a>
 

@@ -301,7 +301,7 @@ export default function MyReviews() {
                         <nav className="dppe-nav-links">
                             <a href="/">Home</a>
                             <a href="/apps">Scenario Directory</a>
-                            <a href="/my-reviews">My Reviews</a>
+                            <a href="/my-reviews" className="active">My Reviews</a>
                             <a href="/about">About & Help</a>
                         </nav>
 
