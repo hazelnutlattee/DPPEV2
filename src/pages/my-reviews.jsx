@@ -321,6 +321,12 @@ export default function MyReviews() {
 
                 {/* MAIN CONTENT */}
                 <main className="mr-container">
+                    <div className="print-only">
+                        <h2>Digital Privacy Permission Explorer: Saved Reviews</h2>
+                        <p>
+                            Generated {new Date().toLocaleDateString()}. Saved reviews: {totalReviews}. Apps reviewed: {reviewedApps}.
+                        </p>
+                    </div>
                     <div className="mr-heading">
                         <span className="mr-eyebrow">
                             DPPE · DIGITAL PRIVACY EXPLORER
@@ -510,40 +516,38 @@ export default function MyReviews() {
                                         <span>Total: {choices.length} permissions</span>
                                     </div>
 
-                                    {expandedId === review.id && (
-                                        <ul className="mr-list">
-                                            {choices.map((item) => (
-                                                <li key={item.label}>
-                                                    <strong>{item.label}</strong>
+                                    <ul className={'mr-list' + (expandedId === review.id ? '' : ' mr-list-collapsed')}>
+                                        {choices.map((item) => (
+                                            <li key={item.label}>
+                                                <strong>{item.label}</strong>
 
-                                                    {editingId === review.id ? (
-                                                        <select
-                                                            value={editChoices[item.label] || item.choice}
-                                                            onChange={(e) =>
-                                                                handleEditChoice(
-                                                                    item.label,
-                                                                    e.target.value
-                                                                )
-                                                            }
-                                                        >
-                                                            <option value="allow">Allow</option>
-                                                            <option value="deny">Deny</option>
-                                                        </select>
-                                                    ) : (
-                                                        <span
-                                                            className={
-                                                                item.choice === 'allow'
-                                                                    ? 'mr-allow'
-                                                                    : 'mr-deny'
-                                                            }
-                                                        >
-                                                            {item.choice === 'allow' ? 'Allow' : 'Deny'}
-                                                        </span>
-                                                    )}
-                                                </li>
-                                            ))}
-                                        </ul>
-                                    )}
+                                                {editingId === review.id ? (
+                                                    <select
+                                                        value={editChoices[item.label] || item.choice}
+                                                        onChange={(e) =>
+                                                            handleEditChoice(
+                                                                item.label,
+                                                                e.target.value
+                                                            )
+                                                        }
+                                                    >
+                                                        <option value="allow">Allow</option>
+                                                        <option value="deny">Deny</option>
+                                                    </select>
+                                                ) : (
+                                                    <span
+                                                        className={
+                                                            item.choice === 'allow'
+                                                                ? 'mr-allow'
+                                                                : 'mr-deny'
+                                                        }
+                                                    >
+                                                        {item.choice === 'allow' ? 'Allow' : 'Deny'}
+                                                    </span>
+                                                )}
+                                            </li>
+                                        ))}
+                                    </ul>
 
                                     <div className="mr-footer">
                                         <span className="mr-date">

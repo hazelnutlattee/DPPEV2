@@ -73,6 +73,30 @@ export default function ScenarioDetail({ id }) {
         }
     }
 
+    // Check whether this app has an unfinished draft
+    let isDraft = false;
+
+    if (app) {
+        try {
+            const drafts = JSON.parse(
+                localStorage.getItem('pw_drafts') || '[]'
+            );
+
+            isDraft = Array.isArray(drafts) &&
+                drafts.some((draft) => String(draft.appId) === String(app.id));
+        } catch {
+            isDraft = false;
+        }
+    }
+
+    // Same order as the directory page: Reviewed, then Draft, then Not Reviewed
+    const statusLabel = isReviewed ? 'Reviewed' : isDraft ? 'Draft' : 'Not Reviewed';
+    const statusClass = isReviewed
+        ? 'dsd-status-reviewed'
+        : isDraft
+        ? 'dsd-status-draft'
+        : 'dsd-status-pending';
+        
     // Record scenario viewing activity
     useEffect(() => {
         if (!app || activityLogged.current) {
@@ -189,9 +213,7 @@ export default function ScenarioDetail({ id }) {
                                     <div className="dppe-sc-meta-row">
                                         <span className="dppe-sc-chip">{shownId}</span>
                                         <span className="dppe-sc-chip">{app.category}</span>
-                                        <span className={'dppe-sc-status-chip ' + (isReviewed ? 'dsd-status-reviewed' : 'dsd-status-pending')}>
-                                            {isReviewed ? ' Reviewed' : 'Not reviewed'}
-                                        </span>
+                                        <span className={'dppe-sc-status-chip ' + statusClass}>{statusLabel}</span>
                                     </div>
 
                                     <h1>{app.name}</h1>

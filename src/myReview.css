@@ -741,3 +741,34 @@
 .mr-undo-btn:hover {
     background: #1d4ed8;
 }
+
+.mr-btn:disabled {
+    background: #e5e7eb;
+    color: #6b7280;
+    cursor: not-allowed;
+}
+.mr-dark .mr-btn:disabled {
+    background: #374151;
+    color: #9ca3af;
+}
+
+/* ===== PRINT ===== */
+.print-only { display: none; }
+.mr-list-collapsed { display: none; }
+
+@media print {
+    .no-print,
+    .dppe-navbar,
+    .dppe-footer,
+    .mr-actions,
+    .mr-notice { display: none !important; }
+
+    .print-only { display: block; }
+    .mr-list-collapsed { display: block !important; }
+    .mr-page { min-height: auto; }
+
+    .mr-card {
+        break-inside: avoid;
+        page-break-inside: avoid;
+    }
+}
