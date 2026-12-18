@@ -1,4 +1,3 @@
-
 import Home from './pages/home';
 import AboutHelp from './pages/AboutHelp';
 import ScenarioDetail from './pages/Scenario-details';
@@ -9,7 +8,6 @@ import MyReviews from './pages/my-reviews';
 function App() {
     const path = window.location.pathname;
 
-    
     if (path === '/about') {
         return <AboutHelp />;
     }
@@ -23,7 +21,6 @@ function App() {
         return <Apps />;
     }
 
-    // Permission Workbench - No login required
     if (path === '/permission-workbench') {
         const params = new URLSearchParams(window.location.search);
         const id = params.get('id');

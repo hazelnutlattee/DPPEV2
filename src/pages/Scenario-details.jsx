@@ -1,4 +1,3 @@
-
 import { useEffect, useState, useRef } from 'react';
 import {
     BookOpen,
@@ -57,7 +56,6 @@ export default function ScenarioDetail({ id }) {
     const shownId = app ? 'A' + String(app.id).padStart(3, '0') : id;
     const CategoryIcon = app ? categoryIcons[app.category] : null;
 
-    // Check whether this app has a saved review
     let isReviewed = false;
 
     if (app) {
@@ -73,7 +71,6 @@ export default function ScenarioDetail({ id }) {
         }
     }
 
-    // Check whether this app has an unfinished draft
     let isDraft = false;
 
     if (app) {
@@ -89,7 +86,6 @@ export default function ScenarioDetail({ id }) {
         }
     }
 
-    // Same order as the directory page: Reviewed, then Draft, then Not Reviewed
     const statusLabel = isReviewed ? 'Reviewed' : isDraft ? 'Draft' : 'Not Reviewed';
     const statusClass = isReviewed
         ? 'dsd-status-reviewed'
@@ -97,7 +93,6 @@ export default function ScenarioDetail({ id }) {
         ? 'dsd-status-draft'
         : 'dsd-status-pending';
         
-    // Record scenario viewing activity
     useEffect(() => {
         if (!app || activityLogged.current) {
             return;
@@ -132,7 +127,6 @@ export default function ScenarioDetail({ id }) {
         }
     }, [app]);
 
-    // Open Permission Workbench
     const handleOpenWorkbench = () => {
         if (app) {
             window.location.href = '/permission-workbench?id=' + app.id;
@@ -162,7 +156,6 @@ export default function ScenarioDetail({ id }) {
 
                         <div className="dppe-nav-actions">
 
-                            {/* THEME TOGGLE */}
                             <button
                                 type="button"
                                 className="dppe-theme-toggle"
@@ -282,11 +275,9 @@ export default function ScenarioDetail({ id }) {
                     )}
                 </main>
 
-                {/* FOOTER */}
                 <footer className="dppe-footer">
                     <div className="dppe-footer-inner">
 
-                        {/* BRAND */}
                         <div className="dppe-footer-brand">
                             <a href="/" className="dppe-brand">
                                 <span className="dppe-brand-icon">◈</span>
@@ -302,7 +293,6 @@ export default function ScenarioDetail({ id }) {
                             </p>
                         </div>
 
-                        {/* QUICK LINKS */}
                         <div className="dppe-footer-links">
                             <strong>QUICK LINKS</strong>
                             <a href="/">Home</a>
@@ -313,7 +303,6 @@ export default function ScenarioDetail({ id }) {
 
                     </div>
 
-                    {/* FOOTER BOTTOM */}
                     <div className="dppe-footer-bottom">
                         <span>
                             © {new Date().getFullYear()} DPPE · Digital Privacy Explorer.

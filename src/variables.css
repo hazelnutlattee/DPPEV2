@@ -1,12 +1,4 @@
-
-/* =================================
-   DIGITAL PRIVACY PERMISSION EXPLORER
-   CYBER DESIGN SYSTEM
-   Shared Design Variables
-================================= */
-
 :root {
-    /* Brand Colours */
     --cyber-blue: #3B82F6;
     --cyber-blue-hover: #2563EB;
 
@@ -15,13 +7,11 @@
 
     --cyber-cyan: #22D3EE;
 
-    /* Status Colours */
     --success: #16A34A;
     --warning: #F59E0B;
     --danger: #EF4444;
     --info: #0EA5E9;
 
-    /* Typography */
     --font-heading: 'Space Grotesk', sans-serif;
     --font-body: 'Inter', sans-serif;
 
@@ -34,20 +24,17 @@
     --font-3xl: 1.875rem;
     --font-4xl: 2.25rem;
 
-    /* Font Weight */
     --weight-normal: 400;
     --weight-medium: 500;
     --weight-semibold: 600;
     --weight-bold: 700;
 
-    /* Border Radius */
     --radius-sm: 6px;
     --radius-md: 10px;
     --radius-lg: 16px;
     --radius-xl: 22px;
     --radius-full: 999px;
 
-    /* Spacing */
     --space-1: 4px;
     --space-2: 8px;
     --space-3: 12px;
@@ -58,11 +45,9 @@
     --space-10: 40px;
     --space-12: 48px;
 
-    /* Transitions */
     --transition-fast: 0.2s ease;
     --transition-normal: 0.3s ease;
 
-    /* Layout */
     --navbar-height: 72px;
     --container-width: 1200px;
 }

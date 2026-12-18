@@ -1,7 +1,5 @@
-
 import { useEffect, useState } from 'react';
 
-// Permission Types Data
 const permissionTypes = [
     {
         name: 'Camera',
@@ -29,7 +27,6 @@ const permissionTypes = [
     }
 ];
 
-// Exposure Weight Data
 const exposureWeights = [
     {
         name: 'Location',
@@ -59,13 +56,11 @@ export default function About() {
     useEffect(() => {
         document.title = 'About & Help - DPPE';
 
-        // Load saved theme
         const savedTheme = localStorage.getItem('dppe_theme') || 'light';
 
         setTheme(savedTheme);
         document.documentElement.setAttribute('data-theme', savedTheme);
 
-        // Scroll to requested section after page loads
         const scrollToSection = () => {
             const sectionId = decodeURIComponent(
                 window.location.hash.substring(1)
@@ -93,7 +88,6 @@ export default function About() {
         };
     }, []);
 
-    // Toggle light and dark theme
     const handleThemeToggle = () => {
         const newTheme = theme === 'light' ? 'dark' : 'light';
 
@@ -105,7 +99,6 @@ export default function About() {
     return (
         <div className="dppe-page">
 
-            {/* NAVBAR */}
             <header className="dppe-navbar">
                 <div className="dppe-nav-inner">
 
@@ -128,7 +121,6 @@ export default function About() {
 
                     <div className="dppe-nav-actions">
 
-                        {/* THEME TOGGLE */}
                         <button
                             type="button"
                             className="dppe-theme-toggle"
@@ -147,7 +139,6 @@ export default function About() {
             <main className="dppe-about-page-main">
                 <div className="dppe-section-inner">
 
-                    {/* ABOUT & HELP HERO */}
                     <section className="dppe-about-hero">
 
                         <div
@@ -222,7 +213,6 @@ export default function About() {
                         </div>
                     </section>
 
-                    {/* SCENARIO RECOMMENDATIONS */}
                     <section
                         className="dppe-about-section"
                         id="scenario-recommendations"
@@ -278,7 +268,6 @@ export default function About() {
                         </p>
                     </section>
 
-                    {/* HOW TO USE DPPE */}
                     <section
                         className="dppe-about-section"
                         id="how-to-use"
@@ -356,7 +345,6 @@ export default function About() {
                         </div>
                     </section>
 
-                    {/* TEAM MEMBERS & CONTRIBUTION LOG */}
                     <section
                         className="dppe-about-section"
                         id="team-members"
@@ -452,7 +440,6 @@ export default function About() {
                         </div>
                     </section>
 
-                    {/* TECHNOLOGY CREDITS */}
                     <section
                         className="dppe-about-section"
                         id="credits"
@@ -501,7 +488,6 @@ export default function About() {
                         </div>
                     </section>
 
-                    {/* INDICATOR RULES */}
                     <section
                         className="dppe-about-section"
                         id="indicator-rules"
@@ -598,7 +584,6 @@ export default function About() {
                         </div>
                     </section>
 
-                    {/* EXPOSURE WEIGHTS */}
                     <section
                         className="dppe-about-section"
                         id="exposure-weights"
@@ -644,7 +629,6 @@ export default function About() {
                         </p>
                     </section>
 
-                    {/* PERMISSION GUIDE */}
                     <section
                         className="dppe-about-section"
                         id="permission-guide"
@@ -697,7 +681,6 @@ export default function About() {
                         </div>
                     </section>
 
-                    {/* REVIEW MANAGEMENT GUIDE */}
                     <section
                         className="dppe-about-section"
                         id="review-management"
@@ -786,7 +769,6 @@ export default function About() {
                 </div>
             </main>
 
-            {/* FOOTER */}
             <footer className="dppe-footer">
                 <div className="dppe-footer-inner">
 
@@ -806,7 +788,6 @@ export default function About() {
                         </p>
                     </div>
 
-                    {/* QUICK LINKS */}
                     <div className="dppe-footer-links">
                         <strong>QUICK LINKS</strong>
                         <a href="/">Home</a>
@@ -817,7 +798,6 @@ export default function About() {
 
                 </div>
 
-                {/* FOOTER BOTTOM */}
                 <div className="dppe-footer-bottom">
                     <span>
                         © {new Date().getFullYear()} DPPE · Digital Privacy Explorer.

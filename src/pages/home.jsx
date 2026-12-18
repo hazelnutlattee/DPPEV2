@@ -1,4 +1,3 @@
-
 import { useEffect, useState } from 'react';
 
 const steps = [
@@ -29,13 +28,10 @@ export default function Home() {
     const [showResetModal, setShowResetModal] = useState(false);
 
     useEffect(() => {
-        // Set page title
         document.title = 'DPPE - Digital Privacy Permission Explorer';
 
-        // Show simulation notice
         setShowNotice(true);
 
-            // Load all submitted reviews
             try {
                 const allReviews = JSON.parse(
                     localStorage.getItem('pw_reviews') || '[]'
@@ -46,7 +42,6 @@ export default function Home() {
                 setReviewCount(0);
             }
 
-        // Load saved theme
         const savedTheme = localStorage.getItem('dppe_theme') || 'light';
 
         setTheme(savedTheme);
@@ -78,7 +73,6 @@ export default function Home() {
 
     return (
         <>
-            {/* SIMULATION NOTICE POP-UP */}
             {showNotice && (
                 <div className="simulation-modal-overlay">
                     <div className="simulation-modal">
@@ -125,7 +119,6 @@ export default function Home() {
 
             <div className="dppe-page">
 
-                {/* NAVIGATION */}
                 <header className="dppe-navbar sticky top-0 z-50">
                     <div className="dppe-nav-inner">
 
@@ -149,7 +142,6 @@ export default function Home() {
 
                         <div className="dppe-nav-actions">
 
-                            {/* THEME TOGGLE */}
                             <button
                                 type="button"
                                 className="dppe-theme-toggle"
@@ -166,7 +158,6 @@ export default function Home() {
 
                 <main>
 
-                    {/* HERO / LEARNING PURPOSE */}
                     <section className="dppe-hero" id="home">
                         <div className="dppe-hero-inner">
                            <div className="dppe-hero-content">
@@ -202,7 +193,6 @@ export default function Home() {
                         </div>
                     </section>
 
-                    {/* REVIEWED COUNT */}
                     <section className="dppe-stats-box">
                         <div className="dppe-stats-box-inner">
                             <div className="dppe-stat-card">
@@ -212,7 +202,6 @@ export default function Home() {
                         </div>
                     </section>
 
-                    {/* ABOUT THE EXPLORER */}
                     <section className="dppe-section dppe-about" id="about">
                         <div className="dppe-section-inner dppe-about-grid">
 
@@ -280,7 +269,6 @@ export default function Home() {
                         </div>
                     </section>
 
-                    {/* SIMPLE AND STRAIGHTFORWARD */}
                     <section className="dppe-section dppe-how" id="how-it-works">
                         <div className="dppe-section-inner">
 
@@ -315,7 +303,6 @@ export default function Home() {
                         </div>
                     </section>
 
-                    {/* EXPLORE SCENARIOS CTA */}
                     <section className="dppe-cta-section">
                         <div className="dppe-cta">
 
@@ -354,11 +341,9 @@ export default function Home() {
 
                 </main>
 
-            {/* FOOTER */}
             <footer className="dppe-footer">
                 <div className="dppe-footer-inner">
 
-                    {/* BRAND */}
                     <div className="dppe-footer-brand">
                         <a href="/" className="dppe-brand">
                             <span className="dppe-brand-icon">◈</span>
@@ -374,7 +359,6 @@ export default function Home() {
                         </p>
                     </div>
 
-                    {/* QUICK LINKS */}
                     <div className="dppe-footer-links">
                         <strong>QUICK LINKS</strong>
                         <a href="/">Home</a>
@@ -394,7 +378,6 @@ export default function Home() {
 
                 </div>
 
-                {/* FOOTER BOTTOM */}
                 <div className="dppe-footer-bottom">
                     <span>
                         © {new Date().getFullYear()} DPPE · Digital Privacy Explorer.

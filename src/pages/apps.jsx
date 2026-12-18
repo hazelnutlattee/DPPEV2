@@ -1,8 +1,6 @@
-
 import { useState, useEffect } from 'react';
 import { scenarios } from '../data/scenarios';
 
-// CSS (internal CSS)
 const css = `
     body {
         background-color: #f0f0f0;
@@ -124,7 +122,6 @@ export default function Scenarios() {
     useEffect(() => {
         document.title = 'Scenario Directory';
 
-        // Load saved theme
         const savedTheme = localStorage.getItem('dppe_theme') || 'light';
         setTheme(savedTheme);
         document.documentElement.setAttribute('data-theme', savedTheme);
@@ -140,7 +137,6 @@ export default function Scenarios() {
         document.documentElement.setAttribute('data-theme', newTheme);
     };
 
-    // Read the reviewed apps from localStorage
     function getReviewedApps() {
         let list = [];
 
@@ -157,7 +153,6 @@ export default function Scenarios() {
         return list;
     }
 
-    // Read all saved drafts from localStorage
     function getDraftApps() {
         try {
             const drafts = JSON.parse(
@@ -184,7 +179,6 @@ export default function Scenarios() {
         return 'Not Reviewed';
     }
 
-    // Reset filter
     function clearFilters() {
         setSearch('');
         setCategory('All categories');
@@ -193,14 +187,12 @@ export default function Scenarios() {
         setSortBy('name');
     }
 
-    // Filter the apps
     let results = [];
 
     for (let i = 0; i < scenarios.length; i++) {
         let app = scenarios[i];
         let ok = true;
 
-        // Search name, description, category and permissions
         let text = app.name + ' ' + app.description + ' ' + app.category + ' ' + getNeeded(app).join(' ');
         if (search !== '' && !text.toLowerCase().includes(search.toLowerCase())) {
             ok = false;
@@ -223,7 +215,6 @@ export default function Scenarios() {
         }
     }
 
-    // Tuka risk jadi nombor untuk senang compare
     function getRiskNumber(risk) {
         if (risk === 'Low') {
             return 1;
@@ -234,7 +225,6 @@ export default function Scenarios() {
         }
     }
 
-    // Sort the apps
     for (let i = 0; i < results.length; i++) {
         for (let j = i + 1; j < results.length; j++) {
             let swap = false;
@@ -259,7 +249,6 @@ export default function Scenarios() {
         }
     }
 
-    // Setiap loop buat satu card untuk satu app
     let cards = [];
 
     for (let i = 0; i < results.length; i++) {
@@ -291,7 +280,6 @@ export default function Scenarios() {
 
     return (
         <div className="dppe-page">
-            {/* NAVIGATION */}
             <header className="dppe-navbar sticky top-0 z-50">
                 <div className="dppe-nav-inner">
                     <a href="/" className="dppe-brand">
@@ -310,7 +298,6 @@ export default function Scenarios() {
                     </nav>
 
                     <div className="dppe-nav-actions">
-                        {/* THEME TOGGLE */}
                         <button
                             type="button"
                             className="dppe-theme-toggle"
@@ -330,7 +317,6 @@ export default function Scenarios() {
                 Pick from 12 simulated campus apps to see what permissions they ask for, why they need them, and what breaks if you say no.
             </p>
 
-            {/* Filters */}
             <div className="filters">
                 <input
                     type="text"
@@ -376,14 +362,11 @@ export default function Scenarios() {
 
             {results.length === 0 && <p className="result-count">No apps found.</p>}
 
-            {/* Display cards */}
             <div className="card-list">{cards}</div>
 
-            {/* FOOTER */}
             <footer className="dppe-footer">
                 <div className="dppe-footer-inner">
 
-                    {/* BRAND */}
                     <div className="dppe-footer-brand">
                         <a href="/" className="dppe-brand">
                             <span className="dppe-brand-icon">◈</span>
@@ -399,7 +382,6 @@ export default function Scenarios() {
                         </p>
                     </div>
 
-                    {/* QUICK LINKS */}
                     <div className="dppe-footer-links">
                         <strong>QUICK LINKS</strong>
                         <a href="/">Home</a>
@@ -410,7 +392,6 @@ export default function Scenarios() {
 
                 </div>
 
-                {/* FOOTER BOTTOM */}
                 <div className="dppe-footer-bottom">
                     <span>
                         © {new Date().getFullYear()} DPPE · Digital Privacy Explorer.

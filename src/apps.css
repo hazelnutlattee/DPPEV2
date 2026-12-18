@@ -2,10 +2,6 @@
 @import './light.css';
 @import './dark.css';
 
-/* =========================================
-   DPPE HOMEPAGE
-========================================= */
-
 .dppe-page {
     --dppe-blue: #3269e8;
     --dppe-blue-dark: #2454c7;
@@ -30,10 +26,6 @@
 .dppe-page a {
     text-decoration: none;
 }
-
-/* =========================================
-   NAVIGATION
-========================================= */
 
 .dppe-navbar {
     position: sticky;
@@ -159,10 +151,6 @@
     transform: translateX(4px);
 }
 
-/* =========================================
-   HERO
-========================================= */
-
 .dppe-hero {
     position: relative;
     padding: 100px 0 105px;
@@ -224,10 +212,6 @@
     text-align: center;
 }
 
-/* =========================================
-   TEXT GRADIENT
-========================================= */
-
 .dppe-hero h1 .text-gradient-blue {
     background: linear-gradient(90deg, #719cff, #a388ff);
     -webkit-background-clip: text;
@@ -243,10 +227,6 @@
     background-clip: text;
     color: transparent;
 }
-
-/* =========================================
-   GAP
-========================================= */
 
 .hidden-mobile {
     display: inline;
@@ -321,10 +301,6 @@
     font-size: 11px;
 }
 
-/* =========================================
-   STATISTIC SECTION
-========================================= */
-
 .dppe-stats-box {
     padding: 40px 0;
     background: transparent;
@@ -339,7 +315,6 @@
     justify-content: center;
     align-items: center;
 }
-
 
 .dppe-stat-card {
     width: 350px;
@@ -368,10 +343,6 @@
     font-size: 14px;
     line-height: 1.5;
 }
-
-/* =========================================
-   COMMON SECTION
-========================================= */
 
 .dppe-section {
     padding: 100px 0;
@@ -410,10 +381,6 @@
     font-size: 13px;
     line-height: 1.8;
 }
-
-/* =========================================
-   ABOUT
-========================================= */
 
 .dppe-about {
     background: white;
@@ -552,7 +519,6 @@
     font-weight: 800;
 }
 
-/* TECHNOLOGY CREDITS */
 .dppe-credits-grid {
     display: grid;
     grid-template-columns: repeat(2, 1fr);
@@ -592,10 +558,6 @@
         grid-template-columns: 1fr;
     }
 }
-
-/* =========================================
-   FEATURES
-========================================= */
 
 .dppe-features-new {
     padding: 80px 0;
@@ -681,10 +643,6 @@
     margin: 0;
 }
 
-/* =========================================
-   SCENARIOS (APPS 12)
-========================================= */
-
 .dppe-scenarios {
     background: white;
 }
@@ -756,7 +714,6 @@
     font-weight: 800;
 }
 
-
 .dppe-scenario-card h3 {
     margin: 0;
     color: #27344e;
@@ -810,10 +767,6 @@
     font-weight: 800;
 }
 
-/* =========================================
-   HOW IT WORKS
-========================================= */
-
 .dppe-how {
     background: linear-gradient(180deg, #fbfcff 0%, #f5f8ff 100%);
 }
@@ -859,10 +812,6 @@
     line-height: 1.9;
 }
 
-
-/* =========================================
-   CTA SECTION
-========================================= */
 
 .dppe-cta-section {
     padding: 80px 24px;
@@ -986,11 +935,6 @@
     transform: translateY(-2px);
 }
 
-
-/* =========================================
-   FOOTER
-========================================= */
-
 .dppe-footer {
     padding: 28px 0 0;
     border-top: 1px solid #eaf0f7;
@@ -1007,8 +951,6 @@
     padding-bottom: 25px;
 }
 
-/* FOOTER BRAND */
-
 .dppe-footer-brand {
     flex: 1;
 }
@@ -1020,8 +962,6 @@
     font-size: 12px;
     line-height: 1.6;
 }
-
-/* QUICK LINKS */
 
 .dppe-footer-links {
     display: flex;
@@ -1052,8 +992,6 @@
     color: #3269e8;
 }
 
-/* FOOTER BOTTOM */
-
 .dppe-footer-bottom {
     width: min(1160px, calc(100% - 48px));
     margin: auto;
@@ -1065,8 +1003,6 @@
     color: #94a3b8;
     font-size: 11px;
 }
-
-/* DARK MODE */
 
 :root[data-theme="dark"] .dppe-footer {
     background: #111827;
@@ -1094,8 +1030,6 @@
     border-top-color: #263449;
     color: #94a3b8;
 }
-
-/* RESPONSIVE */
 
 @media (max-width: 768px) {
     .dppe-footer-inner {
@@ -1147,7 +1081,6 @@
     font-size: 12px;
 }
 
-/* Responsive Mobile/Tablet */
 @media (max-width: 1000px) {
     .dppe-footer-inner {
         grid-template-columns: 1fr 1fr; 
@@ -1163,10 +1096,6 @@
         gap: 10px;
     }
 }
-
-/* =========================================
-   ANIMATIONS
-========================================= */
 
 @keyframes dppe-pulse {
     0%, 100% { box-shadow: 0 0 0 4px rgba(56, 201, 139, 0.13); }
@@ -1205,10 +1134,6 @@
     100% { top: 105%; opacity: 0; }
 }
 
-/* =========================================
-   RESPONSIVE TABLET
-========================================= */
-
 @media (max-width: 1000px) {
     .dppe-nav-links { gap: 17px; }
     .dppe-hero-inner { gap: 25px; }
@@ -1217,10 +1142,6 @@
     .dppe-feature-grid, .dppe-features-grid-new, .dppe-scenario-grid, .dppe-stats-box-inner { grid-template-columns: repeat(2, 1fr); }
     .dppe-features-header h2 { font-size: 32px; }
 }
-
-/* =========================================
-   RESPONSIVE MOBILE
-========================================= */
 
 @media (max-width: 700px) {
     .dppe-nav-inner { width: calc(100% - 32px); min-height: 70px; flex-wrap: wrap; gap: 12px; padding: 12px 0; }
@@ -1259,10 +1180,6 @@
     .dppe-cta-btn-white, .dppe-cta-btn-outline { width: 100%; justify-content: center; }
 }
 
-/* =========================================
-   DPPE DARK MODE OVERRIDES
-========================================= */
-
 :root[data-theme="dark"] .dppe-page {
     --dppe-blue: #83a8ff;
     --dppe-blue-dark: #5d88ed;
@@ -1277,22 +1194,12 @@
     background: var(--dppe-surface);
 }
 
-/* =========================================
-   NAVIGATION BAR
-========================================= */
-
 :root[data-theme="dark"] .dppe-navbar { background: rgba(17, 24, 39, 0.85); border-color: #303d54; }
 :root[data-theme="dark"] .dppe-brand,
 :root[data-theme="dark"] .dppe-nav-links a,
 :root[data-theme="dark"] .dppe-brand small { color: #8f9bb0; }
-
 :root[data-theme="dark"] .dppe-nav-links a:hover { color: #ffffff; }
 :root[data-theme="dark"] .dppe-nav-links a.active { background: rgba(59, 130, 246, 0.2); color: #60a5fa; }
-
-/* =========================================
-   HERO
-========================================= */
-
 :root[data-theme="dark"] .dppe-hero {
     background: radial-gradient(ellipse at 78% 43%, rgba(65, 96, 160, 0.2), transparent 37%), linear-gradient(180deg, #172235 0%, #111827 100%);
 }
@@ -1306,42 +1213,6 @@
 :root[data-theme="dark"] .dppe-heading-row p { color: #aab6ca; }
 :root[data-theme="dark"] .dppe-secondary-button { color: #e0e8f7; background: #202d42; border-color: #3a4962; }
 
-/* =========================================
-   SCANNER BOX - DARK MODE
-========================================= */
-
-:root[data-theme="dark"] .dppe-scanner-card,
-:root[data-theme="dark"] .dppe-floating-label,
-:root[data-theme="dark"] .dppe-floating-note {
-    background: #1e293b; 
-    border-color: #334155;
-}
-
-:root[data-theme="dark"] .dppe-title-row strong,
-:root[data-theme="dark"] .dppe-permission-name strong,
-:root[data-theme="dark"] .dppe-floating-note strong { color: #edf2ff; }
-
-:root[data-theme="dark"] .permission-icon,
-:root[data-theme="dark"] .dppe-risk-label,
-:root[data-theme="dark"] .dppe-floating-note small { color: #94a3b8; }
-
-:root[data-theme="dark"] .dppe-badge-risk { color: #ff7a7a; background: rgba(255, 122, 122, 0.1); border-color: rgba(255, 122, 122, 0.2); }
-:root[data-theme="dark"] .dppe-scanner-divider,
-:root[data-theme="dark"] .dppe-permission-item { border-color: #334155; }
-:root[data-theme="dark"] .dppe-risk-bar-track { background: #374151; }
-:root[data-theme="dark"] .dppe-view-link { color: #60a5fa; }
-:root[data-theme="dark"] .dppe-view-link:hover { color: #93c5fd; }
-
-/* Garisan Pengimbas Neon (Dark Mode) */
-:root[data-theme="dark"] .dppe-scan-line {
-    background: linear-gradient(90deg, transparent, #00ffcc, transparent);
-    box-shadow: 0 0 15px 3px rgba(0, 255, 204, 0.7);
-}
-:root[data-theme="dark"] .dppe-scan-line::after {
-    background: linear-gradient(to bottom, rgba(0, 255, 204, 0.2), transparent);
-}
-
-/* Statistik & Features (Dark Mode) */
 :root[data-theme="dark"] .dppe-stat-card { background: #1e293b; border-color: #334155; }
 :root[data-theme="dark"] .dppe-stat-card strong { color: #ffffff; }
 :root[data-theme="dark"] .dppe-stat-card span { color: #94a3b8; }
@@ -1355,18 +1226,15 @@
 :root[data-theme="dark"] .dppe-feature-card h3 { color: #ffffff; }
 :root[data-theme="dark"] .dppe-feature-card p { color: #94a3b8; }
 
-/* Sections */
 :root[data-theme="dark"] .dppe-about,
 :root[data-theme="dark"] .dppe-scenarios,
 :root[data-theme="dark"] .dppe-cta-section { background: #111827; }
 :root[data-theme="dark"] .dppe-how { background: #111827; }
 
-/* About card */
 :root[data-theme="dark"] .dppe-about-card { background: linear-gradient(145deg, #263958, #1c2b44); border-color: #394862; }
 :root[data-theme="dark"] .dppe-about-visual-title { color: #edf2ff; }
 :root[data-theme="dark"] .dppe-about-check { color: #c3cde0; }
 
-/* Feature cards (Old) & Scenarios */
 :root[data-theme="dark"] .dppe-feature,
 :root[data-theme="dark"] .dppe-scenario-card,
 :root[data-theme="dark"] .dppe-step { background: #202d42; border-color: #394862; }
@@ -1381,225 +1249,12 @@
 :root[data-theme="dark"] .dppe-scenario-status,
 :root[data-theme="dark"] .dppe-developer { color: #aab6ca; }
 
-/* Footer */
 :root[data-theme="dark"] .dppe-footer { background: #0d1523; border-color: #303d54; }
 :root[data-theme="dark"] .dppe-footer-links strong { color: #edf2ff; }
 :root[data-theme="dark"] .dppe-footer-links a,
 :root[data-theme="dark"] .dppe-footer-brand p { color: #aab6ca; }
 :root[data-theme="dark"] .dppe-footer-bottom { border-color: #303d54; color: #8996ac; }
 
-/* Floating labels */
-:root[data-theme="dark"] .dppe-scenario-card:hover,
-:root[data-theme="dark"] .dppe-feature:hover { border-color: #5878b5; }
-:root[data-theme="dark"] .dppe-floating-label { color: #dce5f5; }
-:root[data-theme="dark"] .dppe-orbit { border-color: rgba(130, 165, 245, 0.16); }
-
-/* =========================================
-   FEATURED SCENARIOS - REKA BENTUK BARU
-========================================= */
-.dppe-scenarios-new {
-    padding: 80px 0;
-    background: #f8fafc;
-}
-
-.dppe-scenarios-header {
-    display: flex;
-    justify-content: space-between;
-    align-items: flex-end;
-    margin-bottom: 40px;
-    gap: 20px;
-}
-
-.dppe-scenarios-header h2 {
-    font-size: 36px;
-    color: #0f172a;
-    margin-bottom: 10px;
-    letter-spacing: -1px;
-}
-
-.dppe-scenarios-header p {
-    color: #64748b;
-    font-size: 15px;
-}
-
-.dppe-btn-outline {
-    display: inline-flex;
-    align-items: center;
-    gap: 8px;
-    padding: 10px 20px;
-    border: 1px solid #cbd5e1;
-    border-radius: 30px;
-    color: #334155;
-    font-size: 13px;
-    font-weight: 600;
-    background: transparent;
-    transition: all 0.2s ease;
-    white-space: nowrap;
-}
-
-.dppe-btn-outline:hover {
-    background: #e2e8f0;
-    border-color: #94a3b8;
-}
-
-.dppe-scenario-grid-new {
-    display: grid;
-    grid-template-columns: repeat(3, 1fr);
-    gap: 24px;
-}
-
-.dppe-scenario-card-new {
-    background: #ffffff;
-    border: 1px solid #e2e8f0;
-    border-radius: 16px;
-    padding: 24px;
-    display: flex;
-    flex-direction: column;
-    transition: all 0.3s ease;
-    cursor: pointer;
-}
-
-.dppe-scenario-card-new:hover {
-    transform: translateY(-4px);
-    border-color: #3b82f6; 
-    box-shadow: 0 10px 30px rgba(59, 130, 246, 0.1);
-}
-
-.dppe-sc-top {
-    display: flex;
-    justify-content: space-between;
-    align-items: flex-start;
-    margin-bottom: 20px;
-}
-
-.dppe-sc-header {
-    display: flex;
-    align-items: center;
-    gap: 12px;
-}
-
-.dppe-sc-icon {
-    width: 44px;
-    height: 44px;
-    border-radius: 12px;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    color: white;
-    flex-shrink: 0;
-}
-
-.dppe-sc-header h3 {
-    font-size: 16px;
-    font-weight: 700;
-    color: #0f172a;
-    margin: 0 0 4px 0;
-}
-
-.dppe-sc-header span {
-    font-size: 12px;
-    color: #64748b;
-}
-
-.dppe-sc-risk-badge {
-    padding: 4px 10px;
-    border-radius: 20px;
-    font-size: 11px;
-    font-weight: 700;
-    border: 1px solid transparent;
-}
-
-.risk-high { color: #ef4444; background: rgba(239, 68, 68, 0.1); border-color: rgba(239, 68, 68, 0.2); }
-.risk-moderate { color: #f59e0b; background: rgba(245, 158, 11, 0.1); border-color: rgba(245, 158, 11, 0.2); }
-.risk-elevated { color: #f97316; background: rgba(249, 115, 22, 0.1); border-color: rgba(249, 115, 22, 0.2); }
-.risk-low { color: #10b981; background: rgba(16, 185, 129, 0.1); border-color: rgba(16, 185, 129, 0.2); }
-
-.dppe-sc-meta-row {
-    display: flex;
-    align-items: center;
-    flex-wrap: wrap;
-    gap: 8px;
-    margin-bottom: 20px;
-}
-
-.dppe-sc-chip {
-    padding: 4px 10px;
-    border-radius: 20px;
-    font-size: 11px;
-    font-weight: 600;
-    background: #f1f5f9;
-    color: #475569;
-    border: 1px solid #e2e8f0;
-}
-
-.dppe-sc-status-chip {
-    padding: 4px 10px;
-    border-radius: 20px;
-    font-size: 11px;
-    font-weight: 600;
-}
-.status-needs-attention { color: #ef4444; background: rgba(239, 68, 68, 0.1); border: 1px solid rgba(239, 68, 68, 0.2); }
-.status-verified { color: #10b981; background: rgba(16, 185, 129, 0.1); border: 1px solid rgba(16, 185, 129, 0.2); }
-.status-under-review { color: #f59e0b; background: rgba(245, 158, 11, 0.1); border: 1px solid rgba(245, 158, 11, 0.2); }
-
-.dppe-sc-description {
-    color: #475569;
-    font-size: 14px;
-    line-height: 1.6;
-    margin-bottom: 24px;
-    flex-grow: 1;
-}
-
-.dppe-sc-link {
-    display: inline-block;
-    color: #3b82f6;
-    font-size: 13px;
-    font-weight: 600;
-    text-decoration: none;
-    transition: color 0.2s ease;
-}
-
-.dppe-sc-link:hover {
-    color: #2563eb;
-}
-
-:root[data-theme="dark"] .dppe-scenarios-new { background: #0f172a; }
-:root[data-theme="dark"] .dppe-scenarios-header h2 { color: #ffffff; }
-:root[data-theme="dark"] .dppe-scenarios-header p { color: #94a3b8; }
-:root[data-theme="dark"] .dppe-btn-outline { border-color: #334155; color: #e2e8f0; }
-:root[data-theme="dark"] .dppe-btn-outline:hover { background: #1e293b; border-color: #475569; }
-:root[data-theme="dark"] .dppe-scenario-card-new { background: #1e293b; border-color: #334155; }
-:root[data-theme="dark"] .dppe-scenario-card-new:hover { border-color: #60a5fa; box-shadow: 0 10px 30px rgba(96, 165, 250, 0.1); }
-:root[data-theme="dark"] .dppe-sc-header h3 { color: #ffffff; }
-:root[data-theme="dark"] .dppe-sc-header span { color: #94a3b8; }
-:root[data-theme="dark"] .dppe-sc-chip { background: #334155; color: #cbd5e1; border-color: #475569; }
-:root[data-theme="dark"] .dppe-sc-description { color: #cbd5e1; }
-
-@media (max-width: 1000px) {
-    .dppe-scenario-grid-new { grid-template-columns: repeat(2, 1fr); }
-    .dppe-scenarios-header { flex-direction: column; align-items: flex-start; }
-}
-
-@media (max-width: 700px) {
-    .dppe-scenario-grid-new { grid-template-columns: 1fr; }
-    .dppe-scenarios-header h2 { font-size: 28px; }
-}
-
-/* REDUCE MOTION */
-@media (prefers-reduced-motion: reduce) {
-    .dppe-page *,
-    .dppe-page *::before,
-    .dppe-page *::after {
-        animation-duration: 0.01ms !important;
-        animation-iteration-count: 1 !important;
-        scroll-behavior: auto !important;
-        transition-duration: 0.01ms !important;
-    }
-}
-
-/* =========================================
-   ABOUT PAGE STYLES (GAMBAR 2,3,4,5)
-========================================= */
 .dppe-about-page-main {
     padding: 80px 0;
     background: var(--dppe-background);
@@ -1634,7 +1289,6 @@
     width: 100%;
     margin: 40px auto 0;
 }
-
 
 .dppe-info-box {
     background: var(--dppe-surface);
@@ -1880,7 +1534,6 @@
     .dppe-risk-grid-4col { grid-template-columns: 1fr; }
 }
 
-/* SIMULATION NOTICE POP-UP */
 .simulation-modal-overlay {
     position: fixed;
     inset: 0;
@@ -1970,7 +1623,6 @@
     }
 }
 
-/* MOBILE RESPONSIVE */
 @media (max-width: 480px) {
     .simulation-modal {
         padding: 24px 20px;
@@ -1981,7 +1633,6 @@
     }
 }
 
-/* TEAM MEMBERS TABLE */
 .dppe-team-table-wrapper {
     width: 100%;
     margin-top: 30px;
@@ -2054,7 +1705,6 @@
     min-width: 350px;
 }
 
-/* TEAM TABLE - DARK MODE */
 :root[data-theme="dark"] .dppe-team-table-wrapper {
     background: #1e293b;
     border-color: #334155;
@@ -2078,7 +1728,6 @@
     background: rgba(96, 165, 250, 0.08);
 }
 
-/* Scenario details page CSS */
 .dsd-main { padding: 24px 0 60px; display: flex; flex-direction: column; gap: 24px; }
 
 .dsd-breadcrumb { font-size: 14px; color: var(--dppe-text); }
@@ -2127,9 +1776,6 @@
 .dsd-image { overflow: hidden; }
 .dsd-image img { width: 100%; height: 100%; object-fit: cover; display: block; }
 
-/* =========================================
-   ABOUT & HELP PAGE - CARD LAYOUT
-========================================= */
 .dppe-about-box-grid {
     grid-template-columns: repeat(2, minmax(0, 1fr));
 }
@@ -2140,13 +1786,10 @@
     justify-self: stretch;
 }
 
-/* Scenario Recommendations: 3 cards in one row */
 #scenario-recommendations .dppe-permission-guide-grid {
     grid-template-columns: repeat(3, minmax(0, 1fr));
 }
 
-/* Review Management: 3 cards on the first row,
-   2 cards centered together on the second row */
 #review-management .dppe-permission-guide-grid {
     grid-template-columns: repeat(6, minmax(0, 1fr));
 }
@@ -2167,7 +1810,6 @@
     font-weight: 700;
 }
 
-/* Tablet */
 @media (max-width: 900px) {
     .dppe-about-box-grid,
     #scenario-recommendations .dppe-permission-guide-grid {
@@ -2191,7 +1833,6 @@
     }
 }
 
-/* Mobile */
 @media (max-width: 600px) {
     .dppe-about-box-grid,
     #scenario-recommendations .dppe-permission-guide-grid,
@@ -2211,7 +1852,6 @@
         width: 100%;
     }
 
-    /* RESET ALL DATA BUTTON */
     .dppe-footer-reset {
         display: flex;
         align-items: flex-start;

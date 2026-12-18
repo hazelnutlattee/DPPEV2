@@ -1,4 +1,3 @@
-
 import { useEffect, useState } from 'react';
 import { scenarios } from '../data/scenarios';
 import '../myReview.css';
@@ -14,12 +13,10 @@ function loadReviews() {
             return [];
         }
 
-        // Sort newest review first
         parsed.sort(
             (a, b) => Number(b.id) - Number(a.id)
         );
 
-        // Keep only the latest review for each app
         const latestReviews = new Map();
 
         parsed.forEach((review) => {
@@ -82,7 +79,6 @@ export default function MyReviews() {
     useEffect(() => {
         document.title = 'My Reviews - DPPE';
 
-        // Load all saved reviews
         setReviews(loadReviews());
 
         const savedTheme = localStorage.getItem('dppe_theme') || 'light';
@@ -284,7 +280,6 @@ export default function MyReviews() {
 
     return (
         <>
-            {/* IMPORTANT: MAIN PAGE WRAPPER */}
             <div className={`mr-page ${theme === 'dark' ? 'mr-dark' : ''}`}>
 
                 {/* HEADER */}
@@ -319,7 +314,6 @@ export default function MyReviews() {
                     </div>
                 </header>
 
-                {/* MAIN CONTENT */}
                 <main className="mr-container">
                     <div className="print-only">
                         <h2>Digital Privacy Permission Explorer: Saved Reviews</h2>
@@ -347,7 +341,6 @@ export default function MyReviews() {
                         </button>
                     </div>
 
-                    {/* SUMMARY CARDS */}
                     <div className="mr-summary">
                         <div className="mr-summary-card">
                             <div className="mr-summary-icon">📋</div>
@@ -389,7 +382,6 @@ export default function MyReviews() {
                         </div>
                     </div>
 
-                    {/* SAVED REVIEWS */}
                     <div className="mr-section-title">
                         <h2>Your Saved Reviews</h2>
                         <span>{totalReviews} saved</span>
@@ -411,7 +403,6 @@ export default function MyReviews() {
                         </div>
                     )}
 
-                    {/* DELETE CONFIRMATION MODAL */}
                     {pendingDelete && (
                         <div className="mr-overlay">
                             <div className="mr-modal">
@@ -607,11 +598,9 @@ export default function MyReviews() {
                     )}
                 </main>
 
-                {/* FOOTER */}
                 <footer className="dppe-footer">
                     <div className="dppe-footer-inner">
 
-                        {/* BRAND */}
                         <div className="dppe-footer-brand">
                             <a href="/" className="dppe-brand">
                                 <span className="dppe-brand-icon">◈</span>
@@ -627,7 +616,6 @@ export default function MyReviews() {
                             </p>
                         </div>
 
-                        {/* QUICK LINKS */}
                         <div className="dppe-footer-links">
                             <strong>QUICK LINKS</strong>
                             <a href="/">Home</a>
@@ -638,7 +626,6 @@ export default function MyReviews() {
 
                     </div>
 
-                    {/* FOOTER BOTTOM */}
                     <div className="dppe-footer-bottom">
                         <span>
                             © {new Date().getFullYear()} DPPE · Digital Privacy Explorer.

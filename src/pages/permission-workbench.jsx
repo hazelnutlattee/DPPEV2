@@ -1,15 +1,12 @@
-
 import { useEffect, useState } from "react";
 import { scenarios } from "../data/scenarios";
 import "../workbenchPermission.css";
 
-/* STORAGE KEYS */
 const STORAGE_KEY = "pw_current_review";
 const ACTIVITY_KEY = "dppe_activities";
 const PERMISSIONS_KEY = "dppe_permission_decisions";
 const DRAFT_KEY = "pw_drafts";
 
-/* LOAD REVIEWS */
 function loadReviews() {
   try {
     const raw = localStorage.getItem(STORAGE_KEY);
@@ -27,7 +24,6 @@ function storeReviews(reviews) {
   }
 }
 
-/* LOAD AND STORE DRAFTS */
 function loadDrafts() {
   try {
     const raw = localStorage.getItem(DRAFT_KEY);
@@ -46,7 +42,6 @@ function storeDrafts(drafts) {
   }
 }
 
-/* RECORD RECENT ACTIVITY */
 function recordActivity(activity) {
   try {
     const activities = JSON.parse(
@@ -72,7 +67,6 @@ function recordActivity(activity) {
   }
 }
 
-/* SAVE LATEST PERMISSION DECISION */
 function savePermissionDecision(decision) {
   try {
     const allDecisions = JSON.parse(
@@ -134,10 +128,8 @@ export default function PermissionWorkbench({ id }) {
   const description = scenario?.description || "";
   const permissions = scenario?.permissions || [];
 
-  /* HEADER STATES */
   const [theme, setTheme] = useState("light");
 
-  /* WORKBENCH STATES */
   const [choices, setChoices] = useState({});
   const [result, setResult] = useState(null);
   const [error, setError] = useState("");
@@ -145,7 +137,6 @@ export default function PermissionWorkbench({ id }) {
   const [reviews, setReviews] = useState([]);
   const [pendingDelete, setPendingDelete] = useState(null);
 
-  /* LOAD THEME, REVIEWS AND APP DRAFT */
   useEffect(() => {
     const savedTheme =
       localStorage.getItem("dppe_theme") || "light";
@@ -158,13 +149,11 @@ export default function PermissionWorkbench({ id }) {
 
     setReviews(loadReviews());
 
-    // Clear previous app choices before loading another app
     setChoices({});
     setResult(null);
     setError("");
     setNotice("");
 
-    // Load draft for the selected app
     if (selectedApp) {
       const drafts = loadDrafts();
 
@@ -180,7 +169,6 @@ export default function PermissionWorkbench({ id }) {
     }
   }, [selectedApp?.id]);
 
-  /* THEME TOGGLE */
   function handleThemeToggle() {
     const newTheme = theme === "light" ? "dark" : "light";
 
@@ -192,7 +180,6 @@ export default function PermissionWorkbench({ id }) {
     );
   }
 
-  /* PROGRESS */
   const total = permissions.length;
 
   const decided = permissions.filter(
@@ -209,7 +196,6 @@ export default function PermissionWorkbench({ id }) {
     ? Math.round((decided / total) * 100)
     : 0;
 
-  /* CHOOSE ALLOW OR DENY */
   function choose(id, value) {
     const previousValue = choices[id];
 
@@ -249,7 +235,6 @@ export default function PermissionWorkbench({ id }) {
     setNotice("");
   }
 
-  /* VALIDATION */
   function validate() {
     if (isComplete) {
       setError("");
@@ -266,7 +251,6 @@ export default function PermissionWorkbench({ id }) {
     return false;
   }
 
-  /* EVALUATE CHOICES */
   function evaluate() {
     const rows = permissions.map((p) => ({
       id: p.id,
@@ -284,7 +268,6 @@ export default function PermissionWorkbench({ id }) {
     };
   }
 
-  /* CHECK CHOICES */
   function handleCheck() {
     setNotice("");
 
@@ -296,7 +279,6 @@ export default function PermissionWorkbench({ id }) {
     setResult(evaluate());
   }
 
-  /* SAVE DRAFT */
   function handleSaveDraft() {
     if (!selectedApp || Object.keys(choices).length === 0) {
       setError(
@@ -328,7 +310,6 @@ export default function PermissionWorkbench({ id }) {
     );
   }
 
-  /* SAVE REVIEW */
   function handleSave() {
     if (!validate()) return;
 
@@ -354,7 +335,6 @@ export default function PermissionWorkbench({ id }) {
     };
 
     try {
-      // Keep all reviews for review history
       const history = JSON.parse(
         localStorage.getItem("pw_reviews") || "[]"
       );
@@ -370,7 +350,6 @@ export default function PermissionWorkbench({ id }) {
         JSON.stringify(updatedHistory)
       );
 
-      // Record review submission
       recordActivity({
         type: "review",
         action: "Submitted Review",
@@ -380,13 +359,11 @@ export default function PermissionWorkbench({ id }) {
         total: outcome.total,
       });
 
-      // Keep latest review for My Reviews
       localStorage.setItem(
         "pw_current_review",
         JSON.stringify([review])
       );
 
-      // Mark app as reviewed
       if (selectedApp) {
         localStorage.setItem(
           `reviewed_${selectedApp.id}`,
@@ -394,7 +371,6 @@ export default function PermissionWorkbench({ id }) {
         );
       }
 
-      // Remove draft for this app
       const remainingDrafts = loadDrafts().filter(
         (draft) =>
           String(draft.appId) !== String(selectedApp?.id)
@@ -404,14 +380,12 @@ export default function PermissionWorkbench({ id }) {
 
       setReviews([review]);
 
-      // Redirect to My Reviews
       window.location.href = "/my-reviews";
     } catch (error) {
       setError("Unable to save your review. Please try again.");
     }
   }
 
-  /* RESET */
   function handleReset() {
     setChoices({});
     setResult(null);
@@ -419,7 +393,6 @@ export default function PermissionWorkbench({ id }) {
     setNotice("");
   }
 
-  /* DELETE REVIEW */
   function confirmDelete() {
     const next = reviews.filter(
       (r) => r.id !== pendingDelete.id
@@ -433,7 +406,6 @@ export default function PermissionWorkbench({ id }) {
 
   return (
     <>
-      {/* NAVIGATION */}
       <header className="dppe-navbar sticky top-0 z-50">
         <div className="dppe-nav-inner">
           <a href="/" className="dppe-brand">
@@ -465,7 +437,6 @@ export default function PermissionWorkbench({ id }) {
         </div>
       </header>
 
-      {/* PERMISSION WORKBENCH */}
       <div className="pw-page">
         <header className="pw-header">
           <span className="pw-eyebrow">
@@ -486,7 +457,6 @@ export default function PermissionWorkbench({ id }) {
             <p>{description}</p>
           </section>
 
-          {/* PROGRESS */}
           <section className="pw-card" aria-live="polite">
             <div className="pw-progress-row">
               <strong>
@@ -527,7 +497,6 @@ export default function PermissionWorkbench({ id }) {
             </p>
           </section>
 
-          {/* PERMISSION CHOICES */}
           {permissions.map((p) => {
             const value = choices[p.id];
 
@@ -602,21 +571,18 @@ export default function PermissionWorkbench({ id }) {
             );
           })}
 
-          {/* ERROR MESSAGE */}
           {error && (
             <div className="pw-alert pw-alert-error" role="alert">
               {error}
             </div>
           )}
 
-          {/* SUCCESS MESSAGE */}
           {notice && (
             <div className="pw-alert pw-alert-ok" role="status">
               {notice}
             </div>
           )}
 
-          {/* SCORE */}
           {result && (
             <section className="pw-card pw-score">
               <h3>
@@ -631,7 +597,6 @@ export default function PermissionWorkbench({ id }) {
             </section>
           )}
 
-          {/* MAIN BUTTONS */}
           <div className="pw-actions">
             <button
               type="button"
@@ -667,11 +632,9 @@ export default function PermissionWorkbench({ id }) {
           </div>
         </main>
 
-        {/* FOOTER */}
         <footer className="dppe-footer">
           <div className="dppe-footer-inner">
 
-            {/* BRAND */}
             <div className="dppe-footer-brand">
               <a href="/" className="dppe-brand">
                 <span className="dppe-brand-icon">◈</span>
@@ -687,7 +650,6 @@ export default function PermissionWorkbench({ id }) {
               </p>
             </div>
 
-            {/* QUICK LINKS */}
             <div className="dppe-footer-links">
               <strong>QUICK LINKS</strong>
               <a href="/">Home</a>
@@ -698,7 +660,6 @@ export default function PermissionWorkbench({ id }) {
 
           </div>
 
-          {/* FOOTER BOTTOM */}
           <div className="dppe-footer-bottom">
             <span>
               © {new Date().getFullYear()} DPPE · Digital Privacy Explorer.
