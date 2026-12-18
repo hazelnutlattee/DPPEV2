@@ -1898,3 +1898,26 @@
         color: white;
     }
 }
+
+.dppe-stats-box {
+    padding: 20px 0 10px;
+}
+
+.dppe-about.dppe-section {
+    padding: 55px 0;
+    padding-top: 55px;
+    padding-bottom: 35px;
+}
+
+.dppe-how.dppe-section {
+    padding-top: 35px;
+}
+
+.dppe-features-new {
+    padding-top: 80px;
+    padding-bottom: 35px;
+}
+
+.dppe-cta-section {
+    padding-top: 35px;
+}
